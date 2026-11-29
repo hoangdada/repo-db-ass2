@@ -6,10 +6,10 @@ ON dbo.Enrolls
 AFTER INSERT, UPDATE, DELETE
 AS
 BEGIN
-    SET NOCOUNT ON;
-
     IF @@ROWCOUNT = 0
         RETURN;
+
+    SET NOCOUNT ON;
 
     IF EXISTS (SELECT 1 FROM inserted)
        AND EXISTS (SELECT 1 FROM deleted)
@@ -57,10 +57,10 @@ ON dbo.Course
 AFTER UPDATE
 AS
 BEGIN
-    SET NOCOUNT ON;
-
     IF @@ROWCOUNT = 0
         RETURN;
+
+    SET NOCOUNT ON;
 
     IF NOT UPDATE(Number_Of_Credits)
         RETURN;
