@@ -1,6 +1,7 @@
 param(
     [string]$Server = "",
-    [string]$Database = "bk_db_ass2"
+    [string]$Database = "bk_db_ass2",
+    [string[]]$ExtraScript = @()
 )
 
 $ErrorActionPreference = "Stop"
@@ -134,12 +135,32 @@ if ($scripts.Count -eq 0) {
     exit 1
 }
 
+$resolvedExtras = New-Object System.Collections.Generic.List[System.IO.FileInfo]
+foreach ($extraPath in $ExtraScript) {
+    if ([string]::IsNullOrWhiteSpace($extraPath)) {
+        continue
+    }
+    $candidatePath = if ([System.IO.Path]::IsPathRooted($extraPath)) {
+        $extraPath
+    }
+    else {
+        Join-Path $repoRoot $extraPath
+    }
+    if (-not (Test-Path -LiteralPath $candidatePath -PathType Leaf)) {
+        [Console]::Error.WriteLine("ERROR: Extra SQL script not found: '$extraPath'.")
+        exit 1
+    }
+    $resolvedExtras.Add((Get-Item -LiteralPath $candidatePath))
+}
+
+$allScripts = @($scripts) + @($resolvedExtras)
+
 $totalWatch = [System.Diagnostics.Stopwatch]::StartNew()
 $resolvedServer = Resolve-SqlServerInstance -RequestedServer $Server
 
 Write-Host "Server   : $resolvedServer"
 Write-Host "Database : $Database"
-Write-Host "Scripts  : $($scripts.Count) file(s) in $repoRoot"
+Write-Host "Scripts  : $($allScripts.Count) file(s) in $repoRoot"
 Write-Host ""
 
 $execConnection = New-Object System.Data.SqlClient.SqlConnection((New-SqlConnectionString -ServerName $resolvedServer -DatabaseName "master" -TimeoutSeconds 15))
@@ -170,8 +191,11 @@ END
         Write-Host ("[INIT] {0} did not exist ({1} ms)" -f $Database, $dropWatch.ElapsedMilliseconds)
     }
 
-    foreach ($script in $scripts) {
+    foreach ($script in $allScripts) {
         $sqlContent = [System.IO.File]::ReadAllText($script.FullName, [System.Text.Encoding]::UTF8)
+        if ($Database -ne "bk_db_ass2") {
+            $sqlContent = $sqlContent -replace '\bbk_db_ass2\b', $Database
+        }
         $batches = if ([string]::IsNullOrWhiteSpace($sqlContent)) { @() } else { Split-SqlBatches -SqlContent $sqlContent }
         if ($batches.Count -eq 0) {
             Write-Host ("[SKIP] {0} (empty)" -f $script.Name)
