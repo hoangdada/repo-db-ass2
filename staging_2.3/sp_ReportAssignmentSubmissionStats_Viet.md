@@ -86,19 +86,19 @@ BEGIN TRAN;
 
     -- 1. Thống kê TRƯỚC khi chấm điểm (ghi nhận Graded_Count, Avg_Score, Min_Score, Max_Score ban đầu)
     EXEC [dbo].[sp_ReportAssignmentSubmissionStats]
-        @Course_Code = 'CO2014',
+        @Course_Code = 'CO2013',
         @Semester    = '261';
 
     -- 2. Giảng viên chấm điểm cho 1 bài nộp đủ điều kiện (thay ID phù hợp từ 02_seed_data_1.2.sql)
     EXEC [dbo].[sp_GradeSubmission]
-        @Submission_ID = 1,
+        @Submission_ID = 2,
         @Assignment_ID = 7,
-        @Student_ID    = 6,
+        @Student_ID    = 8,
         @Final_Score   = 9.50;
 
     -- 3. Thống kê SAU khi chấm điểm (Graded_Count tăng thêm 1; Avg_Score, Min_Score, Max_Score tự cập nhật)
     EXEC [dbo].[sp_ReportAssignmentSubmissionStats]
-        @Course_Code = 'CO2014',
+        @Course_Code = 'CO2013',
         @Semester    = '261';
 
 ROLLBACK TRAN;
