@@ -1,11 +1,5 @@
 # MÔ TẢ THỦ TỤC BÁO CÁO: `sp_ReportAssignmentSubmissionStats` (Mục 2.3)
 
-- **Phụ trách:** Nguyễn Quốc Việt
-- **Màn hình phục vụ:** Màn hình tổng quan bài tập (3.3) — chuyển tiếp sang chi tiết bài nộp (3.2)
-- **Tệp SQL:** `staging_2.3/sp_ReportAssignmentSubmissionStats_Viet.sql`
-
----
-
 ## 1. Ý nghĩa các tham số đầu vào (`WHERE` & `HAVING`)
 
 ### 1.1. Nhóm tham số lọc trước khi gom nhóm (`WHERE` — mặc định `NULL`)
