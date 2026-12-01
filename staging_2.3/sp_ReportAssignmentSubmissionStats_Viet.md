@@ -47,12 +47,12 @@ EXEC [dbo].[sp_ReportAssignmentSubmissionStats];
 
 ### Demo 2: Lọc theo Khoa, Môn học và Học kỳ (`WHERE`)
 
-Thống kê riêng các bài tập của môn `CO2014` trong học kỳ `261` (thuộc Khoa `ID = 1`):
+Thống kê riêng các bài tập của môn `CO2013` trong học kỳ `261` (thuộc Khoa `ID = 1`):
 
 ```sql
 EXEC [dbo].[sp_ReportAssignmentSubmissionStats]
     @Department_ID = 1,
-    @Course_Code   = 'CO2014',
+    @Course_Code   = 'CO2013',
     @Semester      = '261';
 ```
 
