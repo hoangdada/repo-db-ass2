@@ -20,6 +20,10 @@ Kho lưu trữ hiện có các tệp và thư mục sau.
 
 ```text
 /
+├── app/
+│   ├── public/
+│   ├── server.js
+│   └── test-api.ps1
 ├── scripts/
 │   └── reset_db.ps1
 ├── staging_1.1/
@@ -100,11 +104,58 @@ Dùng cách này khi bạn muốn chạy trực tiếp từng tệp lệnh trong
 
 ## Cấu hình môi trường
 
-Phần này đang được để trống và sẽ cập nhật danh sách các biến môi trường cần thiết ở giai đoạn code web application.
+Ứng dụng chạy trên Windows với Node.js 22 trở lên, npm, SQL Server cục bộ và Microsoft ODBC Driver 17 hoặc 18 for SQL Server. Tài khoản Windows chạy ứng dụng cần quyền truy cập cơ sở dữ liệu. Ứng dụng dùng Windows Authentication qua `mssql/msnodesqlv8`.
+
+Chép `app/.env.example` thành `app/.env` và đặt các giá trị theo môi trường của bạn.
+
+| Biến | Giá trị mặc định | Ý nghĩa |
+| --- | --- | --- |
+| `PORT` | `3000` | Cổng HTTP trên `127.0.0.1`. |
+| `DB_SERVER` | `localhost` | Tên instance SQL Server. Với SQL Server Express, có thể dùng `.\SQLEXPRESS`. |
+| `DB_NAME` | `bk_db_ass2` | Cơ sở dữ liệu đích. |
+| `DB_DRIVER` | `ODBC Driver 17 for SQL Server` | Tên driver đã cài. Đặt `ODBC Driver 18 for SQL Server` nếu máy dùng bản 18. |
 
 ## Quy trình cài đặt ứng dụng
 
-Phần này đang được để trống và sẽ bổ sung hướng dẫn cài đặt chi tiết máy chủ Node.js và giao diện React sau khi hoàn thiện mã nguồn.
+1. Dùng cơ sở dữ liệu đã chạy đủ script `01`–`07`. Để tạo dữ liệu mẫu riêng, chạy lệnh sau từ thư mục gốc. Lệnh dựng lại cơ sở dữ liệu `bk_db_ass2_demo`.
+
+   ```powershell
+   .\reset_db.bat -Database bk_db_ass2_demo
+   ```
+
+2. Từ thư mục gốc, vào `app/` và tạo `.env` nếu chưa có.
+
+   ```powershell
+   cd app
+   if (-not (Test-Path -LiteralPath '.env')) { Copy-Item .env.example .env }
+   ```
+
+3. Đặt `DB_NAME` theo cơ sở dữ liệu ở bước 1, ví dụ `bk_db_ass2_demo`. Sau đó cài dependencies từ lockfile và kiểm tra kết nối.
+
+   ```powershell
+   npm.cmd ci
+   npm.cmd run check:db
+   ```
+
+4. Khởi động ứng dụng từ `app/` và mở [BK-LMS](http://127.0.0.1:3000). Nếu đổi `PORT`, dùng địa chỉ được in ra trong terminal.
+
+   ```powershell
+   npm.cmd start
+   ```
+
+### Demo Phase 3
+
+1. **3.1 và 3.2, danh sách và thao tác bài nộp.** Trong **Submissions**, chọn **Student** và sinh viên `#15`. Dùng **Add submission** cho bài tập `#7`. Thử URL `abc.pdf` để thấy lỗi từ `sp_InsertSubmission`, rồi đổi thành `https://example.com/phase3.pdf` và gửi lại. Tìm bài theo tiêu đề, đổi **Sort by**, rồi dùng **Edit** và **Delete** ngay trên dòng. Chọn sinh viên `#10` và thử sửa bài nộp `#4` để thấy lỗi khi bài đã được chấm.
+2. **3.3, thống kê.** Chuyển sang **Instructor** và mở **Statistics**. Chọn môn `CO2013`, kỳ `261`, đặt **Minimum submissions** và **Minimum late submissions** bằng `1`, rồi bấm **View results**. Các lựa chọn môn và kỳ đi vào `WHERE`. Hai ngưỡng số bài đi vào `HAVING` trong `sp_ReportAssignmentSubmissionStats`.
+3. **Chấm điểm và tóm tắt.** Trong **Instructor**, chấm `8.75` cho bài nộp `#2`. Quay về **Student** và chọn sinh viên `#8`. Trên dữ liệu mẫu mới, tín chỉ đổi từ `17` lên `21` và GPA tích lũy từ `8.06` lên `8.18`.
+
+### Kiểm thử API
+
+Chạy lệnh sau từ thư mục gốc. Tập lệnh tự tạo một cơ sở dữ liệu kiểm thử riêng, khởi động API trên cổng tạm và kiểm tra cả tám endpoint. Nếu dùng instance khác `localhost`, thêm `-Server ".\SQLEXPRESS"` hoặc tên instance của bạn.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\app\test-api.ps1
+```
 
 ## Điểm nhấn kỹ thuật
 
