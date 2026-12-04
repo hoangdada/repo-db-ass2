@@ -14,7 +14,7 @@ h1, h2, p { margin: 0; }
 h1 { font-size: clamp(1.65rem, 4vw, 2.1rem); }
 h2 { font-size: 1.3rem; }
 
-.shell { width: min(88rem, 100% - 2.5rem); margin-inline: auto; }
+.shell { width: calc(100% - 1rem); margin-inline: auto; }
 .top { background: white; border-bottom: 1px solid var(--line); }
 .bar, .identity, nav, .section-head, .filters, .actions {
   display: flex;
@@ -106,7 +106,6 @@ dialog::backdrop { background: rgb(20 30 50 / .4); }
 #save-edit.danger { border-color: #b91c1c; background: #b91c1c; }
 
 @media (max-width: 42rem) {
-  .shell { width: calc(100% - 1.25rem); }
   .identity { width: 100%; margin-left: 0; }
   .identity .field { flex: 1 1 8rem; }
   .filters .wide { flex-basis: 100%; }
