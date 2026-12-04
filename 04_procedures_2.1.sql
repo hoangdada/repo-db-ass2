@@ -11,8 +11,7 @@ BEGIN
 
     IF @ID IS NULL OR @Assignment_ID IS NULL OR @Student_ID IS NULL
     BEGIN
-        RAISERROR(N'Error: ID, Assignment_ID, and Student_ID cannot be NULL.', 16, 1);
-        RETURN;
+        ;THROW 50000, N'Error: ID, Assignment_ID, and Student_ID cannot be NULL.', 1;
     END
 
     IF NOT EXISTS (
@@ -23,8 +22,7 @@ BEGIN
           AND Student_ID = @Student_ID
     )
     BEGIN
-        RAISERROR(N'Error: Submission does not exist.', 16, 1);
-        RETURN;
+        ;THROW 50000, N'Error: Submission does not exist.', 1;
     END
 
     IF EXISTS (
@@ -36,8 +34,7 @@ BEGIN
           AND Final_Score IS NOT NULL
     )
     BEGIN
-        RAISERROR(N'Error: Final_Score already exists.', 16, 1);
-        RETURN;
+        ;THROW 50000, N'Error: Final_Score already exists.', 1;
     END
 
     IF EXISTS (
@@ -48,8 +45,7 @@ BEGIN
           AND Student_ID_Submit = @Student_ID
     )
     BEGIN
-        RAISERROR(N'Lỗi: Không thể xóa bài nộp vì bài nộp này đã có dữ liệu đánh giá chéo (Peer_review).', 16, 1);
-        RETURN;
+        ;THROW 50000, N'Error: Cannot delete submission because it already has peer review data.', 1;
     END
 
     BEGIN TRY
@@ -60,7 +56,7 @@ BEGIN
     END TRY
     BEGIN CATCH
         DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
-        RAISERROR(N'Lỗi hệ thống khi xóa bài nộp: %s', 16, 1, @ErrorMessage);
+        RAISERROR(N'System error while deleting submission: %s', 16, 1, @ErrorMessage);
         RETURN;
     END CATCH
 END;
@@ -79,26 +75,26 @@ BEGIN
 
     IF @Assignment_ID IS NULL OR @Assignment_ID <= 0
     BEGIN
-        RAISERROR(N'Mã bài tập (Assignment_ID) không hợp lệ hoặc bị bỏ trống.', 16, 1);
+        RAISERROR(N'Assignment_ID is invalid or missing.', 16, 1);
         RETURN;
     END;
 
     IF @Student_ID IS NULL OR @Student_ID <= 0
     BEGIN
-        RAISERROR(N'Mã sinh viên (Student_ID) không hợp lệ hoặc bị bỏ trống.', 16, 2);
+        RAISERROR(N'Student_ID is invalid or missing.', 16, 2);
         RETURN;
     END;
 
     IF @Title IS NULL OR LEN(LTRIM(RTRIM(@Title))) = 0
     BEGIN
-        RAISERROR(N'Tiêu đề bài nộp (Title) không được để trống.', 16, 3);
+        RAISERROR(N'Submission Title cannot be empty.', 16, 3);
         RETURN;
     END;
     SET @Title = LTRIM(RTRIM(@Title));
 
     IF @File_Url IS NOT NULL AND LEN(LTRIM(RTRIM(@File_Url))) = 0
     BEGIN
-        RAISERROR(N'Đường dẫn tệp đính kèm (File_Url) không được là chuỗi rỗng.', 16, 4);
+        RAISERROR(N'Attachment File_Url cannot be an empty string.', 16, 4);
         RETURN;
     END;
     IF @File_Url IS NOT NULL
@@ -110,7 +106,7 @@ BEGIN
         AND @File_Url NOT LIKE 'http://%'
         AND @File_Url NOT LIKE 'https://%'
     BEGIN
-        RAISERROR(N'Đường dẫn tệp đính kèm (File_Url) phải bắt đầu bằng http:// hoặc https://.', 16, 5);
+        RAISERROR(N'Attachment File_Url must start with http:// or https://.', 16, 5);
         RETURN;
     END;
 
@@ -118,7 +114,7 @@ BEGIN
 
     IF NOT EXISTS (SELECT 1 FROM [dbo].[Student] WHERE ID = @Student_ID)
     BEGIN
-        RAISERROR(N'Sinh viên với mã ID = %d không tồn tại trong hệ thống.', 16, 6, @Student_ID);
+        RAISERROR(N'Student (ID = %d) does not exist in the system.', 16, 6, @Student_ID);
         RETURN;
     END;
 
@@ -135,7 +131,7 @@ BEGIN
 
     IF @Deadline IS NULL
     BEGIN
-        RAISERROR(N'Bài tập (Assignment) với mã ID = %d không tồn tại trong hệ thống.', 16, 7, @Assignment_ID);
+        RAISERROR(N'Assignment (ID = %d) does not exist in the system.', 16, 7, @Assignment_ID);
         RETURN;
     END;
 
@@ -151,14 +147,14 @@ BEGIN
             AND i.Resource_ID = @Assignment_ID
     )
     BEGIN
-        RAISERROR(N'Sinh viên (ID = %d) chưa đăng ký lớp học phần chứa bài tập (ID = %d).', 16, 8, @Student_ID, @Assignment_ID);
+        RAISERROR(N'Student (ID = %d) has not enrolled in any class containing Assignment (ID = %d).', 16, 8, @Student_ID, @Assignment_ID);
         RETURN;
     END;
 
     IF CAST(@Submit_Time AS DATE) < @Open_Date
     BEGIN
         DECLARE @Open_Date_Str VARCHAR(10) = CONVERT(VARCHAR(10), @Open_Date, 23);
-        RAISERROR(N'Chưa đến ngày mở nộp bài tập (ngày mở: %s).', 16, 9, @Open_Date_Str);
+        RAISERROR(N'This assignment is not open for submission yet (open date: %s).', 16, 9, @Open_Date_Str);
         RETURN;
     END;
 
@@ -194,8 +190,8 @@ BEGIN
         COMMIT TRANSACTION;
 
         DECLARE @Submission_Status NVARCHAR(20) = CASE
-            WHEN @Submit_Time <= @Deadline THEN N'Đúng hạn'
-            ELSE N'Trễ hạn'
+            WHEN @Submit_Time <= @Deadline THEN N'On Time'
+            ELSE N'Late'
         END;
 
         SELECT
