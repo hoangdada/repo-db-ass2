@@ -22,7 +22,7 @@ const screens = {
     endpoint: '/api/submissions',
     label: 'submission',
     render: submissionRow,
-    columns: 11,
+    columns: 12,
   },
   report: {
     button: byId('show-report'),
@@ -139,7 +139,9 @@ function submissionRow(submission) {
   cell(row, submission.Student_Name, 'nowrap');
   cell(row, dateTime(submission.Submit_Time), 'nowrap');
   cell(row, submission.Submit_Status, 'nowrap');
-  cell(row, `${submission.Done_Reviews}/${submission.Number_Of_Review_Require} · ${submission.Received_Reviews} received`, 'nowrap');
+  const requiredReviews = submission.Number_Of_Review_Require;
+  cell(row, `${submission.Done_Reviews}/${requiredReviews}`, 'nowrap');
+  cell(row, `${submission.Received_Reviews}/${requiredReviews}`, 'nowrap');
   cell(row, decimal(submission.Final_Score));
   const controls = cell(row, '', 'row-actions');
   const modes = role.value === 'student' ? [['update', 'Edit'], ['delete', 'Delete']] : [['grade', 'Grade']];
