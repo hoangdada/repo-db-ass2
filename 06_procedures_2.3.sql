@@ -27,8 +27,8 @@ BEGIN
         S.Submit_Time,
         A.Deadline,
         CASE
-            WHEN S.Submit_Time <= A.Deadline THEN N'Đúng hạn'
-            ELSE N'Trễ hạn'
+            WHEN S.Submit_Time <= A.Deadline THEN N'On Time'
+            ELSE N'Late'
         END AS Submit_Status,
         ISNULL(F.File_Count, 0) AS File_Count,
         ISNULL(DR.Done_Reviews, 0) AS Done_Reviews,
@@ -202,7 +202,7 @@ BEGIN
                 ),
                 N', '
             ) WITHIN GROUP (ORDER BY p.First_Name ASC, p.Last_Name ASC, p.ID ASC),
-            N'Chưa có'
+            N'None'
         ) AS Submitted_Students
     FROM [dbo].[Assignment] AS a
     INNER JOIN [dbo].[Resource] AS r
