@@ -118,10 +118,10 @@ Nếu cần đổi cấu hình mặc định, chép `app/.env.example` thành `a
 
 ## Quy trình cài đặt ứng dụng
 
-1. Bấm đúp `run_app.bat` ở thư mục gốc. Tập lệnh tự cài dependencies nếu thiếu rồi khởi động server.
+1. Bấm đúp `run_app.bat` ở thư mục gốc. Nếu thiếu Node.js 22 trở lên hoặc ODBC Driver 17/18, launcher dùng WinGet để cài. Lần đầu cần Internet và có thể cần xác nhận quyền cài đặt Windows.
 2. Khi terminal in địa chỉ, mở [BK-LMS](http://127.0.0.1:3000) trên trình duyệt. Nếu đã đổi `PORT`, dùng địa chỉ trong terminal. Giữ cửa sổ terminal mở trong khi dùng ứng dụng.
 
-Launcher dùng cơ sở dữ liệu đã chạy đủ script `01`–`07`. Nếu cần bộ dữ liệu demo riêng, chạy `.\reset_db.bat -Database bk_db_ass2_demo` và đặt `DB_NAME=bk_db_ass2_demo` trong `app/.env` trước khi mở app.
+Khi chưa cấu hình `DB_SERVER`, launcher thử `localhost`, `.\SQLEXPRESS`, rồi các instance SQL Server đã đăng ký trên máy. Nó nạp script `01`–`07` vào database mới và dùng lại database đã tồn tại. SQL Server cần đang chạy và tài khoản Windows cần quyền tạo database cho lần đầu.
 
 Launcher báo cần cập nhật nếu cơ sở dữ liệu còn dùng thủ tục bài nộp hoặc thống kê cũ. Với `bk_db_ass2`, chạy lại `04_procedures_2.1.sql` và `06_procedures_2.3.sql` ở thư mục gốc trong SSMS, rồi mở lại ứng dụng. Hai script cập nhật thủ tục bằng `CREATE OR ALTER` và có thể chạy trên dữ liệu hiện có. Chỉ nạp các bản `staging_2.1` và `staging_2.3` vào cơ sở dữ liệu thử nghiệm bản nháp.
 

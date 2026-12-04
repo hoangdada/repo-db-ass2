@@ -1,7 +1,8 @@
 param(
     [string]$Server = "",
     [string]$Database = "bk_db_ass2",
-    [string[]]$ExtraScript = @()
+    [string[]]$ExtraScript = @(),
+    [switch]$InitializeOnly
 )
 
 $ErrorActionPreference = "Stop"
@@ -74,6 +75,14 @@ function Resolve-SqlServerInstance {
     }
 
     $candidates = @("localhost", ".\SQLEXPRESS")
+    if ($InitializeOnly) {
+        $instances = Get-Item -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Microsoft SQL Server\Instance Names\SQL' -ErrorAction SilentlyContinue
+        foreach ($name in $instances.Property) {
+            if ($name -notin @('MSSQLSERVER', 'SQLEXPRESS')) {
+                $candidates += ".\$name"
+            }
+        }
+    }
     $failures = @()
     foreach ($candidate in $candidates) {
         $probe = Test-SqlServerInstance -ServerName $candidate
@@ -170,7 +179,23 @@ try {
     $dropWatch = [System.Diagnostics.Stopwatch]::StartNew()
     $dropCommand = $execConnection.CreateCommand()
     $dropCommand.CommandTimeout = 60
-    $dropCommand.CommandText = @"
+    if ($InitializeOnly) {
+        $dropCommand.CommandText = @"
+DECLARE @result INT;
+EXEC @result = sys.sp_getapplock @Resource=N'BK-LMS initialize $Database', @LockMode='Exclusive', @LockOwner='Session', @LockTimeout=30000;
+IF @result < 0 THROW 50001, 'Could not lock database initialization.', 1;
+SELECT CASE WHEN DB_ID(N'$Database') IS NULL THEN 0 ELSE 1 END;
+"@
+        if ([int]$dropCommand.ExecuteScalar() -eq 1) {
+            Write-Host "[REUSE] $Database"
+            return $resolvedServer
+        }
+        $dropCommand.CommandText = "CREATE DATABASE [$Database];"
+        [void]$dropCommand.ExecuteNonQuery()
+        Write-Host "[INIT] Created $Database"
+    }
+        else {
+        $dropCommand.CommandText = @"
 IF DB_ID(N'$Database') IS NOT NULL
 BEGIN
     ALTER DATABASE [$Database] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
@@ -182,13 +207,14 @@ BEGIN
     SELECT 0;
 END
 "@
-    $wasDropped = [int]$dropCommand.ExecuteScalar()
-    $dropWatch.Stop()
-    if ($wasDropped -eq 1) {
-        Write-Host ("[DROP] {0} ({1} ms)" -f $Database, $dropWatch.ElapsedMilliseconds)
-    }
-    else {
-        Write-Host ("[INIT] {0} did not exist ({1} ms)" -f $Database, $dropWatch.ElapsedMilliseconds)
+        $wasDropped = [int]$dropCommand.ExecuteScalar()
+        $dropWatch.Stop()
+        if ($wasDropped -eq 1) {
+            Write-Host ("[DROP] {0} ({1} ms)" -f $Database, $dropWatch.ElapsedMilliseconds)
+        }
+        else {
+            Write-Host ("[INIT] {0} did not exist ({1} ms)" -f $Database, $dropWatch.ElapsedMilliseconds)
+        }
     }
 
     foreach ($script in $allScripts) {
@@ -354,3 +380,4 @@ Write-Host ("Procedures ({0}): {1}" -f $procedureNames.Count, $procDisplay)
 Write-Host ("Triggers   ({0}): {1}" -f $triggerNames.Count, $trigDisplay)
 Write-Host ("Functions  ({0}): {1}" -f $functionNames.Count, $funcDisplay)
 Write-Host ("Tables: {0} | Total rows: {1} | Procedures: {2} | Triggers: {3} | Functions: {4} | Total elapsed: {5} ms" -f $totalTables, $totalRows, $procedureNames.Count, $triggerNames.Count, $functionNames.Count, $totalWatch.ElapsedMilliseconds)
+if ($InitializeOnly) { return $resolvedServer }
