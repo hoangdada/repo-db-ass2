@@ -106,6 +106,29 @@ function cell(row, value, className) {
   return td;
 }
 
+function attachmentCell(row, submission) {
+  const urls = submission.File_Urls;
+  const element = cell(row, urls.length ? '' : (submission.File_Count || '—'), 'file-links');
+  for (const [index, url] of urls.entries()) {
+    const label = `File ${index + 1}`;
+    const target = URL.canParse(url) ? new URL(url) : null;
+    if (!target || !['http:', 'https:'].includes(target.protocol)) {
+      const text = document.createElement('span');
+      text.textContent = `${label} (unavailable)`;
+      element.append(text);
+      continue;
+    }
+    const link = document.createElement('a');
+    link.href = target.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.title = url;
+    link.setAttribute('aria-label', `${label} for submission ${submission.Submission_ID}`);
+    link.textContent = label;
+    element.append(link);
+  }
+}
+
 function submissionRow(submission) {
   const row = document.createElement('tr');
   cell(row, submission.Submission_ID);
@@ -115,7 +138,7 @@ function submissionRow(submission) {
   cell(row, submission.Student_Name, 'nowrap');
   cell(row, dateTime(submission.Submit_Time), 'nowrap');
   cell(row, submission.Submit_Status, 'nowrap');
-  cell(row, submission.File_Count);
+  attachmentCell(row, submission);
   cell(row, `${submission.Done_Reviews}/${submission.Number_Of_Review_Require} · ${submission.Received_Reviews} received`, 'nowrap');
   cell(row, decimal(submission.Final_Score));
   const controls = cell(row, '', 'row-actions');
@@ -254,10 +277,11 @@ async function submitEdit() {
   const { mode, row, studentId } = edit;
   const fields = Object.fromEntries(new FormData(editor));
   if (mode === 'insert') {
-    const { assignmentId, title, submitTime, fileUrl } = fields;
+    const { assignmentId, title, submitTime } = fields;
+    const fileUrls = fields.fileUrls.split(/\r?\n/).map((url) => url.trim()).filter(Boolean);
     const { data } = await api('/api/submissions', {
       method: 'POST',
-      body: { assignmentId, studentId, title, submitTime, fileUrl },
+      body: { assignmentId, studentId, title, submitTime, fileUrls },
     });
     return `Submission #${data.Submission_ID} saved · ${data.Submission_Status}.`;
   }

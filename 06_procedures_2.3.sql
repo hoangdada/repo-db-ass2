@@ -34,7 +34,8 @@ BEGIN
         ISNULL(DR.Done_Reviews, 0) AS Done_Reviews,
         A.Number_Of_Review_Require,
         ISNULL(RR.Received_Reviews, 0) AS Received_Reviews,
-        S.Final_Score
+        S.Final_Score,
+        COALESCE(F.File_Urls, N'[]') AS File_Urls
     FROM dbo.Submission AS S
     INNER JOIN dbo.Student AS ST
         ON S.Student_ID = ST.ID
@@ -59,7 +60,9 @@ BEGIN
             Submission_ID,
             Assignment_ID,
             Student_ID,
-            COUNT(*) AS File_Count
+            COUNT(*) AS File_Count,
+            N'[' + STRING_AGG(N'"' + STRING_ESCAPE(File_Url, 'json') + N'"', N',')
+                WITHIN GROUP (ORDER BY File_Url) + N']' AS File_Urls
         FROM dbo.Submission_file_url
         GROUP BY Submission_ID, Assignment_ID, Student_ID
     ) AS F

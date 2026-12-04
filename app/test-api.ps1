@@ -81,12 +81,13 @@ try {
 
     $rows = (Invoke-Api GET '/submissions?courseCode=CO2013&semester=261&assignmentId=7&sortBy=SUBMIT_ASC').data
     Assert-Result ($rows.Count -eq 5 -and $rows[0].Submission_ID -eq 4 -and $rows[-1].Submission_ID -eq 5) 'Submission filters or ascending sort failed.'
+    Assert-Result ($rows[0].File_Count -eq 2 -and $rows[0].File_Urls.Count -eq 2 -and $rows[-1].File_Urls.Count -eq 0) 'Seeded attachments did not match their submissions.'
     $rows = (Invoke-Api GET '/submissions?keyword=3NF&studentId=8&gradeStatus=UNGRADED').data
     Assert-Result ($rows.Count -eq 1 -and $rows[0].Submission_ID -eq 2) 'Keyword and student filtering failed.'
     Assert-ApiError 400 GET '/submissions?sortBy=invalid' $null 'sortBy'
     Assert-ApiError 400 GET '/submissions?studentId=8&studentId=9' $null 'studentId'
 
-    Assert-ApiError 400 POST '/submissions' @{ assignmentId = 7; studentId = 15; title = '' } '(Title)'
+    Assert-ApiError 400 POST '/submissions' @{ assignmentId = 7; studentId = 15; title = '' } 'Title'
     Assert-ApiError 400 POST '/submissions' @{ assignmentId = 7; studentId = 15; title = 'Smoke'; fileUrl = 'abc.pdf' } 'http://'
     Assert-ApiError 400 POST '/submissions' @{ assignmentId = 7; studentId = 16; title = 'Smoke' } 'ID = 16'
     Assert-ApiError 400 POST '/submissions' @{ assignmentId = 7; studentId = 15; title = 'Smoke'; submitTime = '2026-02-30T14:25' } 'submitTime'
@@ -97,18 +98,40 @@ try {
         submitTime = '2026-10-17T14:25'
         fileUrl = 'https://example.com/assignment.pdf'
     }).data
+    $originalId = $submission.Submission_ID
+    $original = (Invoke-Api GET '/submissions?assignmentId=7&studentId=15').data[0]
+    Assert-Result ($original.Submission_ID -eq $originalId -and $original.File_Urls[0] -eq 'https://example.com/assignment.pdf') 'The single-URL request is no longer compatible.'
+
+    $firstUrl = 'https://example.com/a.pdf?part=1&download=1'
+    $secondUrl = 'http://example.com/b.pdf'
+    Assert-ApiError 400 POST '/submissions' @{ assignmentId = 7; studentId = 15; title = 'Bad resubmission'; fileUrls = @($firstUrl, 'invalid') } 'http://'
+    Assert-ApiError 400 POST '/submissions' @{ assignmentId = 7; studentId = 15; title = 'Duplicate'; fileUrls = @($firstUrl, " $firstUrl ") } 'unique'
+    Assert-ApiError 400 POST '/submissions' @{ assignmentId = 7; studentId = 15; title = 'Bad format'; fileUrls = $firstUrl } 'array'
+    Assert-ApiError 400 POST '/submissions' @{ assignmentId = 7; studentId = 15; title = 'Ambiguous'; fileUrl = $firstUrl; fileUrls = @($secondUrl) } 'either File_Url or File_Urls'
+    $original = (Invoke-Api GET '/submissions?assignmentId=7&studentId=15').data[0]
+    Assert-Result ($original.Submission_ID -eq $originalId -and $original.File_Urls.Count -eq 1) 'A rejected resubmission altered the original submission.'
+
+    $submission = (Invoke-Api POST '/submissions' @{
+        assignmentId = 7
+        studentId = 15
+        title = 'API smoke resubmission'
+        submitTime = '2026-10-17T14:25'
+        fileUrls = @($firstUrl, $secondUrl)
+    }).data
     $submissionId = $submission.Submission_ID
     $rows = (Invoke-Api GET '/submissions?assignmentId=7&studentId=15&submitStatus=ON_TIME').data
     $submitTime = $rows[0].Submit_Time
     if ($submitTime -is [datetime]) { $submitTime = $submitTime.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss') }
-    Assert-Result ($rows.Count -eq 1 -and $rows[0].Submission_ID -eq $submissionId -and $rows[0].File_Count -eq 1 -and $submitTime -like '2026-10-17T14:25:00*') 'Insert did not persist the submission, local time, and attachment.'
+    Assert-Result ($submissionId -ne $originalId -and $rows.Count -eq 1 -and $rows[0].Submission_ID -eq $submissionId -and $submitTime -like '2026-10-17T14:25:00*') 'Resubmission did not replace the original or retain its specified time.'
+    Assert-Result ($rows[0].File_Count -eq 2 -and $rows[0].File_Urls.Count -eq 2 -and $firstUrl -cin $rows[0].File_Urls -and $secondUrl -cin $rows[0].File_Urls) 'Resubmission did not save exactly the two supplied URLs.'
 
     Assert-ApiError 400 PUT '/submissions/4' @{ assignmentId = 7; studentId = 10; newTitle = 'Cannot change' } 'graded Submission'
+    Assert-ApiError 400 POST '/submissions' @{ assignmentId = 7; studentId = 10; title = 'Blocked resubmission'; fileUrls = @($firstUrl, $secondUrl) } 'Final_Score already exists'
     $updated = Invoke-Api PUT "/submissions/$submissionId" @{ assignmentId = 7; studentId = 15; newTitle = 'API smoke updated' }
     $row = (Invoke-Api GET '/submissions?assignmentId=7&studentId=15').data[0]
-    Assert-Result ($updated.info -match '^Submit (early|late) by ' -and $row.Submission_Title -eq 'API smoke updated') 'Update did not persist the title or return SQL PRINT.'
+    Assert-Result ($updated.info -match '^Submit (early|late) by ' -and $row.Submission_Title -eq 'API smoke updated' -and $row.File_Urls.Count -eq 2) 'Update did not persist the title, preserve attachments, and return SQL PRINT.'
 
-    Assert-ApiError 400 DELETE '/submissions/2?assignmentId=7&studentId=8' $null 'Peer_review'
+    Assert-ApiError 400 DELETE '/submissions/2?assignmentId=7&studentId=8' $null 'peer review data'
     $null = Invoke-Api DELETE "/submissions/${submissionId}?assignmentId=7&studentId=15"
     $rows = (Invoke-Api GET '/submissions?assignmentId=7&studentId=15').data
     Assert-Result ($rows.Count -eq 0) 'Deleted submission still appears in the list.'

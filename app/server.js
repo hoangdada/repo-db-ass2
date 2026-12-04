@@ -52,17 +52,20 @@ function createApp(pool) {
       .input('Submit_Status', sql.VarChar(10), input.choice(query.submitStatus, 'submitStatus', submitStatuses))
       .input('Grade_Status', sql.VarChar(10), input.choice(query.gradeStatus, 'gradeStatus', gradeStatuses))
       .input('Sort_By', sql.VarChar(20), input.choice(query.sortBy, 'sortBy', sortOptions) ?? 'SUBMIT_DESC');
-    res.json(await executeProcedure(request, 'dbo.sp_SearchSubmissions'));
+    const { data, info } = await executeProcedure(request, 'dbo.sp_SearchSubmissions');
+    res.json({ data: data.map((row) => ({ ...row, File_Urls: JSON.parse(row.File_Urls ?? '[]') })), info });
   });
 
   app.post('/api/submissions', async (req, res) => {
     const body = req.body ?? {};
+    const fileUrls = input.attachmentUrls(body.fileUrls);
     const request = pool.request()
       .input('Assignment_ID', sql.SmallInt, input.integer(body.assignmentId, 'assignmentId'))
       .input('Student_ID', sql.SmallInt, input.integer(body.studentId, 'studentId'))
       .input('Title', sql.NVarChar(250), input.text(body.title, 'title', 250))
       .input('Submit_Time', sql.DateTime2, input.submitTime(body.submitTime))
       .input('File_Url', sql.VarChar(300), input.text(body.fileUrl, 'fileUrl', 300) || null);
+    if (fileUrls !== null) request.input('File_Urls', sql.NVarChar(sql.MAX), JSON.stringify(fileUrls));
     const { data: [submission], info } = await executeProcedure(request, 'dbo.sp_InsertSubmission');
     res.json({ data: submission, info });
   });

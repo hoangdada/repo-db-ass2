@@ -30,6 +30,16 @@ function filterText(value, field, maxLength) {
   return text(trimmed, field, maxLength) || null;
 }
 
+function attachmentUrls(value) {
+  if (value == null) return null;
+  if (!Array.isArray(value)) throw new InputError('fileUrls must be an array of URLs.');
+  return value.map((url, index) => {
+    const field = `Attachment URL ${index + 1}`;
+    if (typeof url !== 'string') throw new InputError(`${field} must be text.`);
+    return text(url.trim(), field, 300);
+  });
+}
+
 function choice(value, field, values) {
   if (isBlank(value)) return null;
   if (!values.includes(value)) {
@@ -66,4 +76,4 @@ function submitTime(value) {
   throw new InputError('submitTime must be a valid date and time in YYYY-MM-DDTHH:mm format.');
 }
 
-module.exports = { InputError, integer, isBlank, optionalInteger, text, filterText, choice, semester, score, submitTime };
+module.exports = { InputError, integer, isBlank, optionalInteger, text, filterText, attachmentUrls, choice, semester, score, submitTime };
