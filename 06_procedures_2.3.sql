@@ -34,7 +34,8 @@ BEGIN
         ISNULL(DR.Done_Reviews, 0) AS Done_Reviews,
         A.Number_Of_Review_Require,
         ISNULL(RR.Received_Reviews, 0) AS Received_Reviews,
-        S.Final_Score
+        S.Final_Score,
+        COALESCE(F.File_Urls, N'[]') AS File_Urls
     FROM dbo.Submission AS S
     INNER JOIN dbo.Student AS ST
         ON S.Student_ID = ST.ID
@@ -59,7 +60,9 @@ BEGIN
             Submission_ID,
             Assignment_ID,
             Student_ID,
-            COUNT(*) AS File_Count
+            COUNT(*) AS File_Count,
+            N'[' + STRING_AGG(N'"' + STRING_ESCAPE(File_Url, 'json') + N'"', N',')
+                WITHIN GROUP (ORDER BY File_Url) + N']' AS File_Urls
         FROM dbo.Submission_file_url
         GROUP BY Submission_ID, Assignment_ID, Student_ID
     ) AS F
@@ -149,6 +152,14 @@ BEGIN
             pr.Submission_ID,
             pr.Assignment_ID,
             pr.Student_ID_Submit
+    ),
+    ReviewPerReviewer AS (
+        SELECT
+            Assignment_ID,
+            Student_ID_Review,
+            COUNT_BIG(*) AS Review_Count
+        FROM dbo.Peer_review
+        GROUP BY Assignment_ID, Student_ID_Review
     )
     SELECT
         a.ID AS Assignment_ID,
@@ -203,7 +214,9 @@ BEGIN
                 N', '
             ) WITHIN GROUP (ORDER BY p.First_Name ASC, p.Last_Name ASC, p.ID ASC),
             N'None'
-        ) AS Submitted_Students
+        ) AS Submitted_Students,
+        SUM(ISNULL(given.Review_Count, 0)) AS Total_Reviews_Given,
+        COUNT_BIG(sub.ID) * a.Number_Of_Review_Require AS Expected_Reviews
     FROM [dbo].[Assignment] AS a
     INNER JOIN [dbo].[Resource] AS r
         ON r.ID = a.ID
@@ -223,6 +236,9 @@ BEGIN
         ON pr.Submission_ID = sub.ID
         AND pr.Assignment_ID = sub.Assignment_ID
         AND pr.Student_ID_Submit = sub.Student_ID
+    LEFT JOIN ReviewPerReviewer AS given
+        ON given.Assignment_ID = sub.Assignment_ID
+        AND given.Student_ID_Review = sub.Student_ID
     WHERE (@Department_ID IS NULL OR d.ID = @Department_ID)
       AND (@Course_Code   IS NULL OR inc.Course_Code = @Course_Code)
       AND (@Semester      IS NULL OR inc.Semester = @Semester)
@@ -231,7 +247,8 @@ BEGIN
         r.Title,
         inc.Course_Code,
         inc.Semester,
-        a.Deadline
+        a.Deadline,
+        a.Number_Of_Review_Require
     HAVING COUNT(sub.ID) >= ISNULL(@Min_Submissions, 0)
        AND SUM(
                CASE

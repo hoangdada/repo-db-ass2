@@ -20,6 +20,10 @@ Kho lưu trữ hiện có các tệp và thư mục sau.
 
 ```text
 /
+├── app/
+│   ├── public/
+│   ├── server.js
+│   └── test-api.ps1
 ├── scripts/
 │   └── reset_db.ps1
 ├── staging_1.1/
@@ -38,7 +42,8 @@ Kho lưu trữ hiện có các tệp và thư mục sau.
 ├── 06_procedures_2.3.sql
 ├── 07_functions_2.4.sql
 ├── README.md
-└── reset_db.bat
+├── reset_db.bat
+└── run_app.bat
 ```
 
 ### Vai trò 7 tệp SQL tại thư mục gốc
@@ -100,11 +105,39 @@ Dùng cách này khi bạn muốn chạy trực tiếp từng tệp lệnh trong
 
 ## Cấu hình môi trường
 
-Phần này đang được để trống và sẽ cập nhật danh sách các biến môi trường cần thiết ở giai đoạn code web application.
+Ứng dụng chạy trên Windows với Node.js 22 trở lên, npm, SQL Server cục bộ và Microsoft ODBC Driver 17 hoặc 18 for SQL Server. Tài khoản Windows chạy ứng dụng cần quyền truy cập cơ sở dữ liệu. Ứng dụng dùng Windows Authentication qua `mssql/msnodesqlv8`.
+
+Nếu cần đổi cấu hình mặc định, chép `app/.env.example` thành `app/.env` rồi chỉnh các biến cần thiết.
+
+| Biến | Giá trị mặc định | Ý nghĩa |
+| --- | --- | --- |
+| `PORT` | `3000` | Cổng HTTP trên `127.0.0.1`. |
+| `DB_SERVER` | `localhost` | Tên instance SQL Server. Với SQL Server Express, có thể dùng `.\SQLEXPRESS`. |
+| `DB_NAME` | `bk_db_ass2` | Cơ sở dữ liệu đích. |
+| `DB_DRIVER` | `ODBC Driver 17 for SQL Server` | Tên driver đã cài. Đặt `ODBC Driver 18 for SQL Server` nếu máy dùng bản 18. |
 
 ## Quy trình cài đặt ứng dụng
 
-Phần này đang được để trống và sẽ bổ sung hướng dẫn cài đặt chi tiết máy chủ Node.js và giao diện React sau khi hoàn thiện mã nguồn.
+1. Bấm đúp `run_app.bat` ở thư mục gốc. Nếu thiếu Node.js 22 trở lên hoặc ODBC Driver 17/18, launcher dùng WinGet để cài. Lần đầu cần Internet và có thể cần xác nhận quyền cài đặt Windows.
+2. Khi terminal in địa chỉ, mở [BK-LMS](http://127.0.0.1:3000) trên trình duyệt. Nếu đã đổi `PORT`, dùng địa chỉ trong terminal. Giữ cửa sổ terminal mở trong khi dùng ứng dụng.
+
+Khi chưa cấu hình `DB_SERVER`, launcher thử `localhost`, `.\SQLEXPRESS`, rồi các instance SQL Server đã đăng ký trên máy. Nó nạp script `01`–`07` vào database mới và dùng lại database đã tồn tại. SQL Server cần đang chạy và tài khoản Windows cần quyền tạo database cho lần đầu.
+
+Launcher báo cần cập nhật nếu cơ sở dữ liệu còn dùng thủ tục bài nộp hoặc thống kê cũ. Với `bk_db_ass2`, chạy lại `04_procedures_2.1.sql` và `06_procedures_2.3.sql` ở thư mục gốc trong SSMS, rồi mở lại ứng dụng. Hai script cập nhật thủ tục bằng `CREATE OR ALTER` và có thể chạy trên dữ liệu hiện có. Chỉ nạp các bản `staging_2.1` và `staging_2.3` vào cơ sở dữ liệu thử nghiệm bản nháp.
+
+### Demo Phase 3
+
+1. **3.1 và 3.2, danh sách và thao tác bài nộp.** Trong **Submissions**, chọn **Student** và sinh viên `#15`. Dùng **Add submission** cho bài tập `#7` và nhập tiêu đề `Phase 3 demo`. Thử URL `abc.pdf` để thấy lỗi từ `sp_InsertSubmission`. Sau đó nhập `https://example.com/phase3.pdf` và `https://example.com/notes.pdf`, mỗi URL một dòng. Gửi bài để thấy hai liên kết trong cột **Attachment URLs** ngay sau tiêu đề bài nộp. Tìm bài theo tiêu đề, đổi **Sort by**, rồi dùng **Edit** và **Delete** ngay trên dòng. Chọn sinh viên `#10` và thử sửa bài nộp `#4` để thấy lỗi khi bài đã được chấm.
+2. **3.3, thống kê.** Chuyển sang **Instructor** và mở **Statistics**. Chọn môn `CO2013`, kỳ `261`, đặt **Minimum submissions** và **Minimum late submissions** bằng `1`, rồi bấm **View results**. Các lựa chọn môn và kỳ đi vào `WHERE`. Hai ngưỡng số bài đi vào `HAVING` trong `sp_ReportAssignmentSubmissionStats`.
+3. **Chấm điểm và tóm tắt.** Trong **Instructor**, chấm `8.75` cho bài nộp `#2`. Quay về **Student** và chọn sinh viên `#8`. Trên dữ liệu mẫu mới, tín chỉ đổi từ `17` lên `21` và GPA tích lũy từ `8.06` lên `8.18`.
+
+### Kiểm thử API
+
+Chạy lệnh sau từ thư mục gốc. Tập lệnh tự tạo một cơ sở dữ liệu kiểm thử riêng, khởi động API trên cổng tạm và kiểm tra cả tám endpoint. Nếu dùng instance khác `localhost`, thêm `-Server ".\SQLEXPRESS"` hoặc tên instance của bạn.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\app\test-api.ps1
+```
 
 ## Điểm nhấn kỹ thuật
 

@@ -67,7 +67,8 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_InsertSubmission]
     @Student_ID     SMALLINT,
     @Title          NVARCHAR(250),
     @Submit_Time    DATETIME2 = NULL,
-    @File_Url       VARCHAR(300) = NULL
+    @File_Url       VARCHAR(300) = NULL,
+    @File_Urls      NVARCHAR(MAX) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -92,21 +93,71 @@ BEGIN
     END;
     SET @Title = LTRIM(RTRIM(@Title));
 
-    IF @File_Url IS NOT NULL AND LEN(LTRIM(RTRIM(@File_Url))) = 0
+    IF @File_Url IS NOT NULL AND @File_Urls IS NOT NULL
     BEGIN
-        RAISERROR(N'Attachment File_Url cannot be an empty string.', 16, 4);
+        RAISERROR(N'Provide either File_Url or File_Urls.', 16, 4);
         RETURN;
     END;
-    IF @File_Url IS NOT NULL
+
+    DECLARE @Attachments TABLE (
+        File_Url NVARCHAR(MAX),
+        Json_Type INT NOT NULL
+    );
+
+    IF @File_Urls IS NOT NULL
     BEGIN
-        SET @File_Url = LTRIM(RTRIM(@File_Url));
+        IF ISJSON(@File_Urls) <> 1
+            OR LEFT(LTRIM(TRANSLATE(@File_Urls, NCHAR(9) + NCHAR(10) + NCHAR(13), N'   ')), 1) <> N'['
+        BEGIN
+            RAISERROR(N'File_Urls must be a JSON array of URLs.', 16, 4);
+            RETURN;
+        END;
+
+        INSERT INTO @Attachments (File_Url, Json_Type)
+        SELECT LTRIM(RTRIM([value])), [type] FROM OPENJSON(@File_Urls);
+    END
+    ELSE IF @File_Url IS NOT NULL
+    BEGIN
+        INSERT INTO @Attachments (File_Url, Json_Type) VALUES (LTRIM(RTRIM(@File_Url)), 1);
     END;
 
-    IF @File_Url IS NOT NULL
-        AND @File_Url NOT LIKE 'http://%'
-        AND @File_Url NOT LIKE 'https://%'
+    IF EXISTS (SELECT 1 FROM @Attachments WHERE Json_Type <> 1 OR File_Url = N'')
     BEGIN
-        RAISERROR(N'Attachment File_Url must start with http:// or https://.', 16, 5);
+        RAISERROR(N'Each attachment URL must be a non-empty string.', 16, 4);
+        RETURN;
+    END;
+
+    IF EXISTS (
+        SELECT 1
+        FROM @Attachments
+        WHERE (File_Url NOT LIKE N'http://_%' AND File_Url NOT LIKE N'https://_%')
+            OR PATINDEX(N'%[ ' + NCHAR(9) + NCHAR(10) + NCHAR(13) + N']%', File_Url) > 0
+    )
+    BEGIN
+        RAISERROR(N'Each attachment URL must start with http:// or https:// and contain no whitespace.', 16, 5);
+        RETURN;
+    END;
+
+    IF EXISTS (
+        SELECT 1
+        FROM @Attachments
+        WHERE DATALENGTH(CONVERT(VARCHAR(MAX), File_Url)) > 300
+            OR CONVERT(VARBINARY(MAX), File_Url)
+                <> CONVERT(VARBINARY(MAX), CONVERT(NVARCHAR(MAX), CONVERT(VARCHAR(MAX), File_Url)))
+    )
+    BEGIN
+        RAISERROR(N'Each attachment URL must fit in 300 bytes. Percent-encode unsupported characters.', 16, 4);
+        RETURN;
+    END;
+
+    IF EXISTS (
+        SELECT CONVERT(VARCHAR(300), File_Url)
+        FROM @Attachments
+        GROUP BY CONVERT(VARCHAR(300), File_Url)
+        HAVING COUNT(*) > 1
+    )
+    BEGIN
+        RAISERROR(N'Attachment URLs must be unique.', 16, 4);
         RETURN;
     END;
 
@@ -181,11 +232,9 @@ BEGIN
 
         DECLARE @New_Submission_ID SMALLINT = CAST(SCOPE_IDENTITY() AS SMALLINT);
 
-        IF @File_Url IS NOT NULL
-        BEGIN
-            INSERT INTO [dbo].[Submission_file_url] (Submission_ID, Assignment_ID, Student_ID, File_Url)
-            VALUES (@New_Submission_ID, @Assignment_ID, @Student_ID, @File_Url);
-        END;
+        INSERT INTO [dbo].[Submission_file_url] (Submission_ID, Assignment_ID, Student_ID, File_Url)
+        SELECT @New_Submission_ID, @Assignment_ID, @Student_ID, CONVERT(VARCHAR(300), File_Url)
+        FROM @Attachments;
 
         COMMIT TRANSACTION;
 
