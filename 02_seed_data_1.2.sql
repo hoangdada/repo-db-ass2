@@ -16,12 +16,12 @@ SET IDENTITY_INSERT Department ON;
 
 INSERT INTO Department (ID, Name, Hotline)
 VALUES
-    (1, N'Khoa Khoa học và Kỹ thuật Máy tính (Faculty of Computer Science and Engineering)', '02838647256'),
-    (2, N'Khoa Khoa học Ứng dụng (Faculty of Applied Science)', '02838637773'),
-    (3, N'Khoa Điện - Điện tử (Faculty of Electrical and Electronics Engineering)', '02838654357'),
-    (4, N'Khoa Quản lý Công nghiệp (School of Industrial Management)', '02838647257'),
-    (5, N'Khoa Cơ khí (Faculty of Mechanical Engineering)', '02873014183'),
-    (6, N'Khoa Kỹ thuật Hóa học (Faculty of Chemical Engineering)', '02822146888');
+    (1, N'Faculty of Computer Science and Engineering', '02838647256'),
+    (2, N'Faculty of Applied Science', '02838637773'),
+    (3, N'Faculty of Electrical and Electronics Engineering', '02838654357'),
+    (4, N'School of Industrial Management', '02838647257'),
+    (5, N'Faculty of Mechanical Engineering', '02873014183'),
+    (6, N'Faculty of Chemical Engineering', '02822146888');
 
 SET IDENTITY_INSERT Department OFF;
 
@@ -33,33 +33,33 @@ INSERT INTO Person (
     Specialty, Country, Birthday, Department_ID
 )
 VALUES
-    (1,  'ttanh@hcmut.edu.vn',           '$2b$10$hcmutSeedHashTeacher01aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0901000001', N'Anh',    N'Tuấn',      N'Trương',   N'Hệ thống Cơ sở Dữ liệu',   N'Việt Nam', '1975-03-15', 1),
-    (2,  'dhaduc@hcmut.edu.vn',          '$2b$10$hcmutSeedHashTeacher02aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0901000002', N'Đức',    N'Huỳnh Anh', N'Dương',    N'Công nghệ Phần mềm',       N'Việt Nam', '1990-08-20', 1),
-    (3,  'ptan@hcmut.edu.vn',            '$2b$10$hcmutSeedHashTeacher03aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0901000003', N'An',     N'Thành',     N'Phan',     N'Toán Giải tích Ứng dụng',  N'Việt Nam', '1972-11-10', 2),
-    (4,  'nddung@hcmut.edu.vn',          '$2b$10$hcmutSeedHashTeacher04aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0901000004', N'Dũng',   N'Đức',       N'Nguyễn',   N'Khoa học Máy tính',        N'Việt Nam', '1974-05-05', 1),
-    (5,  'fbaldacci@hcmut.edu.vn',       '$2b$10$hcmutSeedHashTeacher05aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0901000005', N'Fabien', NULL,         N'Baldacci', N'Trí tuệ Nhân tạo',         N'Pháp',     '1982-06-18', 1),
-    (6,  'nbnguyen@hcmut.edu.vn',        '$2b$10$hcmutSeedHashTeacher06aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0901000006', N'Nguyên', N'Bắc',       N'Nguyễn',   N'Quản lý Hệ thống Công nghiệp', N'Việt Nam', '1980-01-25', 4),
-    (7,  'hoang.luong240101@hcmut.edu.vn', '$2b$10$hcmutSeedHashStudent07aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000001', N'Hoàng',  N'Thế',       N'Lương',    N'Khoa học Máy tính',        N'Việt Nam', '2006-02-01', 1),
-    (8,  'khoi.hoang240202@hcmut.edu.vn',  '$2b$10$hcmutSeedHashStudent08aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000002', N'Khôi',   N'Lâm Đăng',  N'Hoàng',    N'Khoa học Máy tính',        N'Việt Nam', '2006-04-12', 1),
-    (9,  'viet.nguyen240303@hcmut.edu.vn', '$2b$10$hcmutSeedHashStudent09aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000003', N'Việt',   N'Quốc',      N'Nguyễn',   N'Kỹ thuật Máy tính',        N'Việt Nam', '2006-05-19', 1),
-    (10, 'tuan.van230404@hcmut.edu.vn',    '$2b$10$hcmutSeedHashStudent10aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000004', N'Tuấn',   N'Lộc',       N'Văn',      N'Kỹ thuật Điện - Điện tử',  N'Việt Nam', '2005-08-22', 3),
-    (11, 'lan.tran240505@hcmut.edu.vn',    '$2b$10$hcmutSeedHashStudent11aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000005', N'Lan',    N'Thị',       N'Trần',     N'Khoa học Máy tính',        N'Việt Nam', '2006-03-14', 1),
-    (12, 'quan.pham240606@hcmut.edu.vn',   '$2b$10$hcmutSeedHashStudent12aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000006', N'Quân',   N'Minh',      N'Phạm',     N'Kỹ thuật Máy tính',        N'Việt Nam', '2006-07-08', 1),
-    (13, 'tram.le240707@hcmut.edu.vn',     '$2b$10$hcmutSeedHashStudent13aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000007', N'Trâm',   N'Ngọc Bảo',  N'Lê',       N'Khoa học Máy tính',        N'Việt Nam', '2006-09-25', 1),
-    (14, 'huy.do240808@hcmut.edu.vn',      '$2b$10$hcmutSeedHashStudent14aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000008', N'Huy',    N'Gia',       N'Đỗ',       N'Kỹ thuật Hóa học',         N'Việt Nam', '2006-11-03', 6),
-    (15, 'vy.vu240909@hcmut.edu.vn',       '$2b$10$hcmutSeedHashStudent15aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000009', N'Vy',     N'Thảo',      N'Vũ',       N'Kỹ thuật Cơ khí',          N'Việt Nam', '2006-06-17', 5),
-    (16, 'khanh.bui241010@hcmut.edu.vn',   '$2b$10$hcmutSeedHashStudent16aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000010', N'Khánh',  N'Quốc',      N'Bùi',      N'Toán Ứng dụng',            N'Việt Nam', '2006-09-02', 2);
+    (1,  'ttanh@hcmut.edu.vn',           '$2b$10$hcmutSeedHashTeacher01aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0901000001', N'Anh',    N'Tuấn',      N'Trương',   N'Database Systems',                     N'Vietnam', '1975-03-15', 1),
+    (2,  'dhaduc@hcmut.edu.vn',          '$2b$10$hcmutSeedHashTeacher02aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0901000002', N'Đức',    N'Huỳnh Anh', N'Dương',    N'Software Engineering',                 N'Vietnam', '1990-08-20', 1),
+    (3,  'ptan@hcmut.edu.vn',            '$2b$10$hcmutSeedHashTeacher03aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0901000003', N'An',     N'Thành',     N'Phan',     N'Applied Calculus',                     N'Vietnam', '1972-11-10', 2),
+    (4,  'nddung@hcmut.edu.vn',          '$2b$10$hcmutSeedHashTeacher04aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0901000004', N'Dũng',   N'Đức',       N'Nguyễn',   N'Computer Science',                     N'Vietnam', '1974-05-05', 1),
+    (5,  'fbaldacci@hcmut.edu.vn',       '$2b$10$hcmutSeedHashTeacher05aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0901000005', N'Fabien', NULL,         N'Baldacci', N'Artificial Intelligence',              N'France',  '1982-06-18', 1),
+    (6,  'nbnguyen@hcmut.edu.vn',        '$2b$10$hcmutSeedHashTeacher06aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0901000006', N'Nguyên', N'Bắc',       N'Nguyễn',   N'Industrial Systems Management',        N'Vietnam', '1980-01-25', 4),
+    (7,  'hoang.luong240101@hcmut.edu.vn', '$2b$10$hcmutSeedHashStudent07aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000001', N'Hoàng',  N'Thế',       N'Lương',    N'Computer Science',                     N'Vietnam', '2006-02-01', 1),
+    (8,  'khoi.hoang240202@hcmut.edu.vn',  '$2b$10$hcmutSeedHashStudent08aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000002', N'Khôi',   N'Lâm Đăng',  N'Hoàng',    N'Computer Science',                     N'Vietnam', '2006-04-12', 1),
+    (9,  'viet.nguyen240303@hcmut.edu.vn', '$2b$10$hcmutSeedHashStudent09aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000003', N'Việt',   N'Quốc',      N'Nguyễn',   N'Computer Engineering',                 N'Vietnam', '2006-05-19', 1),
+    (10, 'tuan.van230404@hcmut.edu.vn',    '$2b$10$hcmutSeedHashStudent10aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000004', N'Tuấn',   N'Lộc',       N'Văn',      N'Electrical and Electronics Engineering', N'Vietnam', '2005-08-22', 3),
+    (11, 'lan.tran240505@hcmut.edu.vn',    '$2b$10$hcmutSeedHashStudent11aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000005', N'Lan',    N'Thị',       N'Trần',     N'Computer Science',                     N'Vietnam', '2006-03-14', 1),
+    (12, 'quan.pham240606@hcmut.edu.vn',   '$2b$10$hcmutSeedHashStudent12aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000006', N'Quân',   N'Minh',      N'Phạm',     N'Computer Engineering',                 N'Vietnam', '2006-07-08', 1),
+    (13, 'tram.le240707@hcmut.edu.vn',     '$2b$10$hcmutSeedHashStudent13aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000007', N'Trâm',   N'Ngọc Bảo',  N'Lê',       N'Computer Science',                     N'Vietnam', '2006-09-25', 1),
+    (14, 'huy.do240808@hcmut.edu.vn',      '$2b$10$hcmutSeedHashStudent14aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000008', N'Huy',    N'Gia',       N'Đỗ',       N'Chemical Engineering',                 N'Vietnam', '2006-11-03', 6),
+    (15, 'vy.vu240909@hcmut.edu.vn',       '$2b$10$hcmutSeedHashStudent15aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000009', N'Vy',     N'Thảo',      N'Vũ',       N'Mechanical Engineering',               N'Vietnam', '2006-06-17', 5),
+    (16, 'khanh.bui241010@hcmut.edu.vn',   '$2b$10$hcmutSeedHashStudent16aBcDeFgHiJkLmNoPqRsTuVwXyZ01234', '0351000010', N'Khánh',  N'Quốc',      N'Bùi',      N'Applied Mathematics',                  N'Vietnam', '2006-09-02', 2);
 
 SET IDENTITY_INSERT Person OFF;
 
 INSERT INTO Teacher (ID, Academic_Rank, Qualification)
 VALUES
-    (1, N'Phó Giáo sư', N'Tiến sĩ'),
-    (2, N'Không có',    N'Thạc sĩ'),
-    (3, N'Phó Giáo sư', N'Tiến sĩ'),
-    (4, N'Giáo sư',     N'Tiến sĩ'),
-    (5, N'Không có',    N'Tiến sĩ'),
-    (6, N'Không có',    N'Tiến sĩ');
+    (1, N'Associate Professor', N'PhD'),
+    (2, N'None',                N'Master'),
+    (3, N'Associate Professor', N'PhD'),
+    (4, N'Professor',           N'PhD'),
+    (5, N'None',                N'PhD'),
+    (6, N'None',                N'PhD');
 
 INSERT INTO Student (ID, Academic_Year)
 VALUES
@@ -76,18 +76,18 @@ VALUES
 
 INSERT INTO Course (Code, Title, Number_Of_Credits, Syllabus, Department_ID)
 VALUES
-    ('CO1005', N'Nhập môn Điện toán (Introduction to Computing)', 3, N'Tổng quan về hệ thống máy tính, biểu diễn dữ liệu, tư duy thuật toán và lập trình cơ bản.', 1),
-    ('CO1007', N'Cấu trúc Rời rạc cho Khoa học Máy tính (Discrete Structures for Computing)', 4, N'Logic mệnh đề, vị từ, tập hợp, quan hệ, đồ thị, cây và đại số Boolean ứng dụng trong tin học.', 1),
-    ('CO1027', N'Kỹ thuật Lập trình (Programming Fundamentals)', 3, N'Cú pháp C++, con trỏ, cấp phát động, đệ quy, lập trình hướng đối tượng và thiết kế mô-đun.', 1),
-    ('CO2003', N'Cấu trúc Dữ liệu và Giải thuật (Data Structures and Algorithms)', 4, N'Danh sách liên kết, ngăn xếp, hàng đợi, cây tìm kiếm nhị phân, cây AVL, bảng băm, đồ thị và thuật toán sắp xếp.', 1),
-    ('CO2013', N'Hệ Cơ sở Dữ liệu (Database Systems)', 4, N'Mô hình EERD, mô hình quan hệ, đại số quan hệ, chuẩn hóa, SQL, thủ tục lưu trữ, trigger và quản lý giao tác.', 1),
-    ('CO2017', N'Hệ Điều hành (Operating Systems)', 3, N'Tiến trình, tiểu trình, định thời CPU, đồng bộ hóa, tắc nghẽn, quản lý bộ nhớ và hệ thống tập tin.', 1),
-    ('CO3001', N'Công nghệ Phần mềm (Software Engineering)', 3, N'Quy trình phát triển phần mềm, đặc tả yêu cầu, kiến trúc hệ thống, thiết kế UML, kiểm thử và bảo trì.', 1),
-    ('CO3061', N'Nhập môn Trí tuệ Nhân tạo (Introduction to Artificial Intelligence)', 3, N'Tìm kiếm có thông tin, bài toán thỏa mãn ràng buộc, logic học, suy diễn xác suất và học máy cơ bản.', 1),
-    ('CO3093', N'Mạng Máy tính (Computer Networks)', 3, N'Kiến trúc tầng mạng TCP/IP, lập trình socket, tầng ứng dụng, giao vận, mạng và liên kết dữ liệu.', 1),
-    ('MT1003', N'Giải tích 1 (Calculus 1)', 4, N'Giới hạn, đạo hàm, tích phân hàm một biến, phương trình vi phân cấp 1 và cấp 2.', 2),
-    ('MT1005', N'Giải tích 2 (Calculus 2)', 4, N'Hàm nhiều biến, tích phân bội, tích phân đường, tích phân mặt và lý thuyết chuỗi số.', 2),
-    ('CH1003', N'Hóa Đại cương (General Chemistry)', 3, N'Cấu tạo nguyên tử, liên kết hóa học, nhiệt động học hóa học, động hóa học và dung dịch điện ly.', 6);
+    ('CO1005', N'Introduction to Computing', 3, N'Overview of computer systems, data representation, algorithmic thinking, and basic programming.', 1),
+    ('CO1007', N'Discrete Structures for Computing', 4, N'Propositional logic, predicates, sets, relations, graphs, trees, and Boolean algebra in computing.', 1),
+    ('CO1027', N'Programming Fundamentals', 3, N'C++ syntax, pointers, dynamic memory allocation, recursion, object-oriented programming, and modular design.', 1),
+    ('CO2003', N'Data Structures and Algorithms', 4, N'Linked lists, stacks, queues, binary search trees, AVL trees, hash tables, graphs, and sorting algorithms.', 1),
+    ('CO2013', N'Database Systems', 4, N'EERD modeling, relational model, relational algebra, normalization, SQL, stored procedures, triggers, and transaction management.', 1),
+    ('CO2017', N'Operating Systems', 3, N'Processes, threads, CPU scheduling, synchronization, deadlocks, memory management, and file systems.', 1),
+    ('CO3001', N'Software Engineering', 3, N'Software development lifecycle, requirements specification, system architecture, UML design, testing, and maintenance.', 1),
+    ('CO3061', N'Introduction to Artificial Intelligence', 3, N'Informed search, constraint satisfaction problems, logic, probabilistic reasoning, and machine learning fundamentals.', 1),
+    ('CO3093', N'Computer Networks', 3, N'TCP/IP network architecture, socket programming, application layer, transport layer, network layer, and data link layer.', 1),
+    ('MT1003', N'Calculus 1', 4, N'Limits, derivatives, single-variable integrals, first-order and second-order differential equations.', 2),
+    ('MT1005', N'Calculus 2', 4, N'Multivariable functions, multiple integrals, line integrals, surface integrals, and infinite series.', 2),
+    ('CH1003', N'General Chemistry', 3, N'Atomic structure, chemical bonding, chemical thermodynamics, chemical kinetics, and electrolyte solutions.', 6);
 
 INSERT INTO Is_Prerequisite_To (Pre_Course_Code, Post_Course_Code)
 VALUES
@@ -208,24 +208,24 @@ SET IDENTITY_INSERT Resource ON;
 
 INSERT INTO Resource (ID, Open_Date, Description, Upload_Time, Title)
 VALUES
-    (1,  '2026-09-15', N'Bài trắc nghiệm ôn tập Chương 1 và Chương 2 về mô hình thực thể kết hợp (ERD/EERD).', '2026-09-14T08:00:00', N'Quiz 1: Chapter 1-2 ERD Revision'),
-    (2,  '2026-10-01', N'Bài trắc nghiệm về đại số quan hệ, phép nối và truy vấn SQL cơ bản.', '2026-09-30T09:00:00', N'Quiz 2: Relational Algebra & SQL'),
-    (3,  '2026-02-03', N'Kiểm tra kiến thức về quản lý tiến trình, tiểu trình và định thời CPU.', '2026-02-02T10:00:00', N'Quiz 3: Process & Thread'),
-    (4,  '2026-03-01', N'Kiểm tra kiến thức về đồng bộ hóa tiến trình, mutex, semaphore và deadlock.', '2026-02-28T10:00:00', N'Quiz 4: Synchronization'),
-    (5,  '2025-09-10', N'Bài luyện tập tự do cấu trúc dữ liệu và giải thuật không giới hạn số lần làm.', '2025-09-09T08:30:00', N'Practice Quiz: DSA Review'),
-    (6,  '2026-10-15', N'Bài trắc nghiệm tầng mạng, định tuyến IP và giao thức ICMP.', '2026-10-14T14:00:00', N'Quiz 1: Network Layer'),
-    (7,  '2026-09-20', N'Bài tập lớn phần 1: Thiết kế mô hình EERD và chuyển đổi sang lược đồ quan hệ chuẩn 3NF.', '2026-09-19T09:00:00', N'Assignment 1: EERD & Relational Mapping'),
-    (8,  '2026-11-01', N'Bài tập lớn phần 2: Cài đặt cơ sở dữ liệu, thủ tục lưu trữ, trigger và hàm trên SQL Server.', '2026-10-31T10:00:00', N'Assignment 2: SQL Server Database Implementation'),
-    (9,  '2026-09-18', N'Bài thực hành 1: Vẽ lược đồ ERD cho hệ thống quản lý học tập BK-LMS.', '2026-09-17T08:00:00', N'Lab 1: ERD Modeling'),
-    (10, '2026-10-10', N'Bài thực hành 2: Mô hình EERD mở rộng và ánh xạ quan hệ.', '2026-10-09T08:00:00', N'Lab 2: EERD & Relational Model'),
-    (11, '2026-11-05', N'Bài thực hành 4: Lập trình ứng dụng client-server sử dụng TCP/UDP Socket.', '2026-11-04T15:00:00', N'Lab 4: Socket Programming'),
-    (12, '2026-10-01', N'Lập kế hoạch dự án và đặc tả yêu cầu phần mềm theo chuẩn IEEE SRS.', '2026-09-30T11:00:00', N'Project Plan: Software Requirements'),
-    (13, '2026-09-05', N'Đề cương chi tiết môn Hệ Cơ sở Dữ liệu CO2013 học kỳ 261.', '2026-09-04T08:00:00', N'Course Syllabus - CO2013'),
-    (14, '2026-09-07', N'Bài giảng Chương 1: Tổng quan về hệ quản trị cơ sở dữ liệu.', '2026-09-06T09:00:00', N'Chap 1. Overview'),
-    (15, '2026-09-14', N'Bài giảng Chương 2b: Mô hình thực thể kết hợp mở rộng EERD.', '2026-09-13T09:00:00', N'Chap 2b. EERD'),
-    (16, '2026-09-21', N'Bài giảng Chương 3: Mô hình dữ liệu quan hệ và ràng buộc toàn vẹn.', '2026-09-20T09:00:00', N'Chap 3. Relational Data Model'),
-    (17, '2026-10-05', N'Bài giảng Chương 4: Ngôn ngữ truy vấn SQL và SQL nâng cao.', '2026-10-04T09:00:00', N'Chap 4. SQL & Advanced SQL'),
-    (18, '2026-09-10', N'Tài liệu hướng dẫn thí nghiệm Hóa Đại cương CH1003.', '2026-09-09T13:00:00', N'Lab Guide: General Chemistry');
+    (1,  '2026-09-15', N'Practice quiz covering Chapters 1 and 2 on Entity-Relationship (ERD/EERD) modeling.', '2026-09-14T08:00:00', N'Quiz 1: Chapter 1-2 ERD Revision'),
+    (2,  '2026-10-01', N'Quiz on relational algebra, join operations, and fundamental SQL queries.', '2026-09-30T09:00:00', N'Quiz 2: Relational Algebra & SQL'),
+    (3,  '2026-02-03', N'Assessment on process management, threads, and CPU scheduling.', '2026-02-02T10:00:00', N'Quiz 3: Process & Thread'),
+    (4,  '2026-03-01', N'Assessment on process synchronization, mutexes, semaphores, and deadlocks.', '2026-02-28T10:00:00', N'Quiz 4: Synchronization'),
+    (5,  '2025-09-10', N'Unlimited-attempt practice quiz on Data Structures and Algorithms.', '2025-09-09T08:30:00', N'Practice Quiz: DSA Review'),
+    (6,  '2026-10-15', N'Quiz on the network layer, IP routing, and ICMP protocol.', '2026-10-14T14:00:00', N'Quiz 1: Network Layer'),
+    (7,  '2026-09-20', N'Major Assignment Part 1: Designing an EERD model and mapping to a 3NF relational schema.', '2026-09-19T09:00:00', N'Assignment 1: EERD & Relational Mapping'),
+    (8,  '2026-11-01', N'Major Assignment Part 2: Implementing database tables, stored procedures, triggers, and functions in SQL Server.', '2026-10-31T10:00:00', N'Assignment 2: SQL Server Database Implementation'),
+    (9,  '2026-09-18', N'Lab 1: Drawing an ERD diagram for the BK-LMS learning management system.', '2026-09-17T08:00:00', N'Lab 1: ERD Modeling'),
+    (10, '2026-10-10', N'Lab 2: Extended EERD modeling and relational schema mapping.', '2026-10-09T08:00:00', N'Lab 2: EERD & Relational Model'),
+    (11, '2026-11-05', N'Lab 4: Building a client-server application using TCP/UDP sockets.', '2026-11-04T15:00:00', N'Lab 4: Socket Programming'),
+    (12, '2026-10-01', N'Project planning and software requirements specification following IEEE SRS.', '2026-09-30T11:00:00', N'Project Plan: Software Requirements'),
+    (13, '2026-09-05', N'Detailed course syllabus for Database Systems (CO2013), Semester 261.', '2026-09-04T08:00:00', N'Course Syllabus - CO2013'),
+    (14, '2026-09-07', N'Lecture Chapter 1: Overview of Database Management Systems.', '2026-09-06T09:00:00', N'Chap 1. Overview'),
+    (15, '2026-09-14', N'Lecture Chapter 2b: Extended Entity-Relationship (EERD) Model.', '2026-09-13T09:00:00', N'Chap 2b. EERD'),
+    (16, '2026-09-21', N'Lecture Chapter 3: Relational Data Model and Integrity Constraints.', '2026-09-20T09:00:00', N'Chap 3. Relational Data Model'),
+    (17, '2026-10-05', N'Lecture Chapter 4: SQL and Advanced SQL Queries.', '2026-10-04T09:00:00', N'Chap 4. SQL & Advanced SQL'),
+    (18, '2026-09-10', N'Laboratory manual for General Chemistry (CH1003).', '2026-09-09T13:00:00', N'Lab Guide: General Chemistry');
 
 SET IDENTITY_INSERT Resource OFF;
 
@@ -326,15 +326,15 @@ SET IDENTITY_INSERT Submission ON;
 
 INSERT INTO Submission (ID, Assignment_ID, Student_ID, Title, Submit_Time, Final_Score)
 VALUES
-    (1, 8,  7,  N'Nộp bài Assignment 2 - Lược đồ SQL Server và Thủ tục', '2026-11-18T14:30:00', NULL),
-    (2, 7,  8,  N'Báo cáo Assignment 1 - Thiết kế EERD và Chuẩn hóa 3NF', '2026-10-17T21:15:00', NULL),
-    (3, 7,  9,  N'Assignment 1 - Mô hình thực thể kết hợp hệ thống BK-LMS', '2026-10-18T18:45:00', NULL),
-    (4, 7,  10, N'Assignment 1 - Phân tích yêu cầu và Ánh xạ quan hệ', '2026-10-16T20:00:00', 8.75),
-    (5, 7,  12, N'Assignment 1 - Nộp bổ sung bản hoàn chỉnh EERD', '2026-10-19T08:15:00', NULL),
-    (6, 7,  13, N'Assignment 1 - Lược đồ EERD lớp CC01', '2026-10-18T23:59:00', NULL),
-    (7, 9,  7,  N'Lab 1 - Lược đồ ERD cơ bản quản lý khóa học', '2026-10-04T10:30:00', NULL),
-    (8, 10, 7,  N'Lab 2 - Lược đồ EERD mở rộng và bảng quan hệ', '2026-10-30T11:00:00', NULL),
-    (9, 10, 8,  N'Lab 2 - Thiết kế phân cấp lớp con và ràng buộc khóa ngoại', '2026-10-31T09:45:00', NULL);
+    (1, 8,  7,  N'Assignment 2 Submission - SQL Server Schema and Procedures', '2026-11-18T14:30:00', NULL),
+    (2, 7,  8,  N'Assignment 1 Report - EERD Design and 3NF Normalization', '2026-10-17T21:15:00', NULL),
+    (3, 7,  9,  N'Assignment 1 - Entity-Relationship Model for BK-LMS', '2026-10-18T18:45:00', NULL),
+    (4, 7,  10, N'Assignment 1 - Requirements Analysis and Relational Mapping', '2026-10-16T20:00:00', 8.75),
+    (5, 7,  12, N'Assignment 1 - Complete EERD Resubmission', '2026-10-19T08:15:00', NULL),
+    (6, 7,  13, N'Assignment 1 - EERD Diagram for Class CC01', '2026-10-18T23:59:00', NULL),
+    (7, 9,  7,  N'Lab 1 - Basic ERD Diagram for Course Management', '2026-10-04T10:30:00', NULL),
+    (8, 10, 7,  N'Lab 2 - Extended EERD and Relational Tables', '2026-10-30T11:00:00', NULL),
+    (9, 10, 8,  N'Lab 2 - Subclass Hierarchy Design and Foreign Key Constraints', '2026-10-31T09:45:00', NULL);
 
 SET IDENTITY_INSERT Submission OFF;
 
@@ -355,16 +355,16 @@ INSERT INTO Peer_review (
     Student_ID_Review, Submission_ID, Assignment_ID, Student_ID_Submit, Review_Date, Comment
 )
 VALUES
-    (8,  3, 7,  9,  '2026-10-20T09:15:00', N'Mô hình EERD xác định đúng các thực thể yếu và bản số, cần bổ sung chú thích rõ hơn cho ràng buộc phủ toàn phần.'),
-    (8,  4, 7,  10, '2026-10-20T10:00:00', N'Lược đồ quan hệ chuyển đổi chuẩn xác, khóa chính và khóa ngoại nhất quán với sơ đồ EERD.'),
-    (9,  4, 7,  10, '2026-10-21T14:20:00', N'Báo cáo trình bày rõ ràng, phần phân tích quy tắc nghiệp vụ và chuẩn hóa 3NF rất thuyết phục.'),
-    (9,  8, 10, 7,  '2026-11-03T08:45:00', N'Ánh xạ phân cấp lớp con tài nguyên bằng phương pháp tách bảng hợp lý, đảm bảo tính rời nhau.'),
-    (9,  9, 10, 8,  '2026-11-03T09:30:00', N'Các ràng buộc khóa ngoại và miền giá trị đầy đủ, đề xuất bổ sung thêm ví dụ minh họa cho thực thể yếu.'),
-    (10, 2, 7,  8,  '2026-10-21T16:10:00', N'Thiết kế EERD chặt chẽ, các quan hệ nhiều nhiều được tách thành bảng trung gian kèm thuộc tính hợp lý.'),
-    (10, 3, 7,  9,  '2026-10-21T16:40:00', N'Cấu trúc khóa chính kết hợp cho Submission chính xác, cần kiểm tra lại cách đặt tên thuộc tính dẫn xuất.'),
-    (12, 2, 7,  8,  '2026-10-22T11:05:00', N'Lược đồ quan hệ rõ ràng, thể hiện tốt quan hệ tiên quyết tự tham chiếu của bảng Course.'),
-    (12, 6, 7,  13, '2026-10-22T11:40:00', N'Sơ đồ lớp CC01 đầy đủ các thực thể và thuộc tính khóa, trình bày mạch lạc và dễ theo dõi.'),
-    (13, 4, 7,  10, '2026-10-23T15:00:00', N'Tài liệu phân tích tốt các ràng buộc ngoài chuẩn, bảng ánh xạ rõ ràng từ EERD sang mô hình quan hệ.');
+    (8,  3, 7,  9,  '2026-10-20T09:15:00', N'The EERD model correctly identifies weak entities and cardinalities, though total completeness constraints need clearer annotations.'),
+    (8,  4, 7,  10, '2026-10-20T10:00:00', N'Relational schema mapping is accurate, and primary/foreign keys are consistent with the EERD diagram.'),
+    (9,  4, 7,  10, '2026-10-21T14:20:00', N'Well-structured report with very convincing business rule analysis and 3NF normalization.'),
+    (9,  8, 10, 7,  '2026-11-03T08:45:00', N'Resource subclass hierarchy is mapped appropriately using table splitting while preserving disjointness.'),
+    (9,  9, 10, 8,  '2026-11-03T09:30:00', N'Foreign key and domain constraints are complete; consider adding more illustrative examples for weak entities.'),
+    (10, 2, 7,  8,  '2026-10-21T16:10:00', N'Solid EERD design; many-to-many relationships are properly decomposed into associative tables with suitable attributes.'),
+    (10, 3, 7,  9,  '2026-10-21T16:40:00', N'Composite primary key structure for Submission is accurate; double-check naming conventions for derived attributes.'),
+    (12, 2, 7,  8,  '2026-10-22T11:05:00', N'Clear relational schema that effectively represents the self-referencing prerequisite relationship in Course.'),
+    (12, 6, 7,  13, '2026-10-22T11:40:00', N'Diagram for class CC01 includes all entities and key attributes, presented clearly and easy to follow.'),
+    (13, 4, 7,  10, '2026-10-23T15:00:00', N'Good analysis of non-standard constraints and clear mapping table from EERD to the relational model.');
 
 COMMIT TRANSACTION;
 GO

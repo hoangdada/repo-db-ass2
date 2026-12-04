@@ -48,7 +48,7 @@ CREATE TABLE Person (
     Middle_Name     NVARCHAR(50)    NULL,
     Last_Name       NVARCHAR(50)    NOT NULL,
     Specialty       NVARCHAR(100)   NOT NULL,
-    Country         NVARCHAR(64)    NOT NULL CONSTRAINT DF_Person_Country DEFAULT N'Việt Nam',
+    Country         NVARCHAR(64)    NOT NULL CONSTRAINT DF_Person_Country DEFAULT N'Vietnam',
     Birthday        DATE            NOT NULL,
     Department_ID   SMALLINT        NOT NULL,
 
@@ -85,7 +85,7 @@ CREATE TABLE Course (
     Code                CHAR(6)         NOT NULL,
     Title               NVARCHAR(200)   NOT NULL,
     Number_Of_Credits   TINYINT         NOT NULL,
-    Syllabus            NVARCHAR(MAX)   NOT NULL CONSTRAINT DF_Course_Syllabus DEFAULT N'Chưa cập nhật',
+    Syllabus            NVARCHAR(MAX)   NOT NULL CONSTRAINT DF_Course_Syllabus DEFAULT N'Not yet updated',
     Department_ID       SMALLINT        NOT NULL,
 
     CONSTRAINT PK_Course PRIMARY KEY (Code),
@@ -172,8 +172,8 @@ GO
 
 CREATE TABLE Teacher (
     ID              SMALLINT        NOT NULL,
-    Academic_Rank   NVARCHAR(50)    NOT NULL CONSTRAINT DF_Teacher_AcademicRank DEFAULT N'Không có',
-    Qualification   NVARCHAR(50)    NOT NULL CONSTRAINT DF_Teacher_Qualification DEFAULT N'Không có',
+    Academic_Rank   NVARCHAR(50)    NOT NULL CONSTRAINT DF_Teacher_AcademicRank DEFAULT N'None',
+    Qualification   NVARCHAR(50)    NOT NULL CONSTRAINT DF_Teacher_Qualification DEFAULT N'None',
 
     CONSTRAINT PK_Teacher PRIMARY KEY (ID),
     CONSTRAINT FK_Teacher_Person FOREIGN KEY (ID)
