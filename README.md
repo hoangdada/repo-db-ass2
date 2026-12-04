@@ -123,11 +123,11 @@ Nếu cần đổi cấu hình mặc định, chép `app/.env.example` thành `a
 
 Launcher dùng cơ sở dữ liệu đã chạy đủ script `01`–`07`. Nếu cần bộ dữ liệu demo riêng, chạy `.\reset_db.bat -Database bk_db_ass2_demo` và đặt `DB_NAME=bk_db_ass2_demo` trong `app/.env` trước khi mở app.
 
-Nếu `bk_db_ass2` đã được khởi tạo từ phiên bản cũ, chạy lại `04_procedures_2.1.sql` và `06_procedures_2.3.sql` ở thư mục gốc trong SSMS để cập nhật phần đính kèm. Hai script cập nhật thủ tục bằng `CREATE OR ALTER`, nên có thể chạy trên dữ liệu hiện có. Chỉ nạp các bản `staging_2.1` và `staging_2.3` vào cơ sở dữ liệu thử nghiệm bản nháp.
+Launcher báo cần cập nhật nếu cơ sở dữ liệu còn dùng thủ tục đính kèm cũ. Với `bk_db_ass2`, chạy lại `04_procedures_2.1.sql` và `06_procedures_2.3.sql` ở thư mục gốc trong SSMS, rồi mở lại ứng dụng. Hai script cập nhật thủ tục bằng `CREATE OR ALTER` và có thể chạy trên dữ liệu hiện có. Chỉ nạp các bản `staging_2.1` và `staging_2.3` vào cơ sở dữ liệu thử nghiệm bản nháp.
 
 ### Demo Phase 3
 
-1. **3.1 và 3.2, danh sách và thao tác bài nộp.** Trong **Submissions**, chọn **Student** và sinh viên `#15`. Dùng **Add submission** cho bài tập `#7` và nhập tiêu đề `Phase 3 demo`. Thử URL `abc.pdf` để thấy lỗi từ `sp_InsertSubmission`. Sau đó nhập `https://example.com/phase3.pdf` và `https://example.com/notes.pdf` mỗi URL một dòng. Gửi bài để thấy hai liên kết trong cột **Files**. Tìm bài theo tiêu đề, đổi **Sort by**, rồi dùng **Edit** và **Delete** ngay trên dòng. Chọn sinh viên `#10` và thử sửa bài nộp `#4` để thấy lỗi khi bài đã được chấm.
+1. **3.1 và 3.2, danh sách và thao tác bài nộp.** Trong **Submissions**, chọn **Student** và sinh viên `#15`. Dùng **Add submission** cho bài tập `#7` và nhập tiêu đề `Phase 3 demo`. Thử URL `abc.pdf` để thấy lỗi từ `sp_InsertSubmission`. Sau đó nhập `https://example.com/phase3.pdf` và `https://example.com/notes.pdf`, mỗi URL một dòng. Gửi bài để thấy hai liên kết trong cột **Attachment URLs** ngay sau tiêu đề bài nộp. Tìm bài theo tiêu đề, đổi **Sort by**, rồi dùng **Edit** và **Delete** ngay trên dòng. Chọn sinh viên `#10` và thử sửa bài nộp `#4` để thấy lỗi khi bài đã được chấm.
 2. **3.3, thống kê.** Chuyển sang **Instructor** và mở **Statistics**. Chọn môn `CO2013`, kỳ `261`, đặt **Minimum submissions** và **Minimum late submissions** bằng `1`, rồi bấm **View results**. Các lựa chọn môn và kỳ đi vào `WHERE`. Hai ngưỡng số bài đi vào `HAVING` trong `sp_ReportAssignmentSubmissionStats`.
 3. **Chấm điểm và tóm tắt.** Trong **Instructor**, chấm `8.75` cho bài nộp `#2`. Quay về **Student** và chọn sinh viên `#8`. Trên dữ liệu mẫu mới, tín chỉ đổi từ `17` lên `21` và GPA tích lũy từ `8.06` lên `8.18`.
 

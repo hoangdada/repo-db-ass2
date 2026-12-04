@@ -1,7 +1,7 @@
 const { once } = require('node:events');
 const { join } = require('node:path');
 const express = require('express');
-const { createDbPool, sql } = require('./db');
+const { createDbPool, assertAttachmentProcedures, sql } = require('./db');
 const input = require('./input');
 const queries = require('./queries');
 
@@ -53,7 +53,7 @@ function createApp(pool) {
       .input('Grade_Status', sql.VarChar(10), input.choice(query.gradeStatus, 'gradeStatus', gradeStatuses))
       .input('Sort_By', sql.VarChar(20), input.choice(query.sortBy, 'sortBy', sortOptions) ?? 'SUBMIT_DESC');
     const { data, info } = await executeProcedure(request, 'dbo.sp_SearchSubmissions');
-    res.json({ data: data.map((row) => ({ ...row, File_Urls: JSON.parse(row.File_Urls ?? '[]') })), info });
+    res.json({ data: data.map((row) => ({ ...row, File_Urls: JSON.parse(row.File_Urls) })), info });
   });
 
   app.post('/api/submissions', async (req, res) => {
@@ -143,6 +143,7 @@ async function start() {
   const pool = createDbPool();
   try {
     await pool.connect();
+    await assertAttachmentProcedures(pool);
     const port = Number(process.env.PORT ?? 3000);
     const server = createApp(pool).listen(port, '127.0.0.1');
     await once(server, 'listening');

@@ -82,7 +82,12 @@ td.row-title { min-width: 12rem; font-weight: 600; }
 td.names { min-width: 13rem; }
 td.file-links { white-space: nowrap; }
 .file-links > * { display: block; }
-.file-links a { color: var(--accent); }
+.file-links a {
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--accent);
+}
 td.row-actions { white-space: nowrap; }
 td.row-actions button { min-height: 2.1rem; padding: .22rem .5rem; }
 td.row-actions button + button { margin-left: .35rem; }

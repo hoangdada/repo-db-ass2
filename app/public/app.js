@@ -108,7 +108,7 @@ function cell(row, value, className) {
 
 function attachmentCell(row, submission) {
   const urls = submission.File_Urls;
-  const element = cell(row, urls.length ? '' : (submission.File_Count || '—'), 'file-links');
+  const element = cell(row, urls.length ? '' : '—', 'file-links');
   for (const [index, url] of urls.entries()) {
     const label = `File ${index + 1}`;
     const target = URL.canParse(url) ? new URL(url) : null;
@@ -123,8 +123,8 @@ function attachmentCell(row, submission) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.title = url;
-    link.setAttribute('aria-label', `${label} for submission ${submission.Submission_ID}`);
-    link.textContent = label;
+    link.setAttribute('aria-label', `${label} for submission ${submission.Submission_ID}: ${url}`);
+    link.textContent = url;
     element.append(link);
   }
 }
@@ -133,12 +133,12 @@ function submissionRow(submission) {
   const row = document.createElement('tr');
   cell(row, submission.Submission_ID);
   cell(row, submission.Submission_Title, 'row-title');
+  attachmentCell(row, submission);
   cell(row, submission.Assignment_Title);
   cell(row, courseSession(submission), 'nowrap');
   cell(row, submission.Student_Name, 'nowrap');
   cell(row, dateTime(submission.Submit_Time), 'nowrap');
   cell(row, submission.Submit_Status, 'nowrap');
-  attachmentCell(row, submission);
   cell(row, `${submission.Done_Reviews}/${submission.Number_Of_Review_Require} · ${submission.Received_Reviews} received`, 'nowrap');
   cell(row, decimal(submission.Final_Score));
   const controls = cell(row, '', 'row-actions');
