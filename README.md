@@ -42,7 +42,8 @@ Kho lưu trữ hiện có các tệp và thư mục sau.
 ├── 06_procedures_2.3.sql
 ├── 07_functions_2.4.sql
 ├── README.md
-└── reset_db.bat
+├── reset_db.bat
+└── run_app.bat
 ```
 
 ### Vai trò 7 tệp SQL tại thư mục gốc
@@ -106,7 +107,7 @@ Dùng cách này khi bạn muốn chạy trực tiếp từng tệp lệnh trong
 
 Ứng dụng chạy trên Windows với Node.js 22 trở lên, npm, SQL Server cục bộ và Microsoft ODBC Driver 17 hoặc 18 for SQL Server. Tài khoản Windows chạy ứng dụng cần quyền truy cập cơ sở dữ liệu. Ứng dụng dùng Windows Authentication qua `mssql/msnodesqlv8`.
 
-Chép `app/.env.example` thành `app/.env` và đặt các giá trị theo môi trường của bạn.
+Nếu cần đổi cấu hình mặc định, chép `app/.env.example` thành `app/.env` rồi chỉnh các biến cần thiết.
 
 | Biến | Giá trị mặc định | Ý nghĩa |
 | --- | --- | --- |
@@ -117,31 +118,10 @@ Chép `app/.env.example` thành `app/.env` và đặt các giá trị theo môi 
 
 ## Quy trình cài đặt ứng dụng
 
-1. Dùng cơ sở dữ liệu đã chạy đủ script `01`–`07`. Để tạo dữ liệu mẫu riêng, chạy lệnh sau từ thư mục gốc. Lệnh dựng lại cơ sở dữ liệu `bk_db_ass2_demo`.
+1. Bấm đúp `run_app.bat` ở thư mục gốc. Tập lệnh tự cài dependencies nếu thiếu rồi khởi động server.
+2. Khi terminal in địa chỉ, mở [BK-LMS](http://127.0.0.1:3000) trên trình duyệt. Nếu đã đổi `PORT`, dùng địa chỉ trong terminal. Giữ cửa sổ terminal mở trong khi dùng ứng dụng.
 
-   ```powershell
-   .\reset_db.bat -Database bk_db_ass2_demo
-   ```
-
-2. Từ thư mục gốc, vào `app/` và tạo `.env` nếu chưa có.
-
-   ```powershell
-   cd app
-   if (-not (Test-Path -LiteralPath '.env')) { Copy-Item .env.example .env }
-   ```
-
-3. Đặt `DB_NAME` theo cơ sở dữ liệu ở bước 1, ví dụ `bk_db_ass2_demo`. Sau đó cài dependencies từ lockfile và kiểm tra kết nối.
-
-   ```powershell
-   npm.cmd ci
-   npm.cmd run check:db
-   ```
-
-4. Khởi động ứng dụng từ `app/` và mở [BK-LMS](http://127.0.0.1:3000). Nếu đổi `PORT`, dùng địa chỉ được in ra trong terminal.
-
-   ```powershell
-   npm.cmd start
-   ```
+Launcher dùng cơ sở dữ liệu đã chạy đủ script `01`–`07`. Nếu cần bộ dữ liệu demo riêng, chạy `.\reset_db.bat -Database bk_db_ass2_demo` và đặt `DB_NAME=bk_db_ass2_demo` trong `app/.env` trước khi mở app.
 
 ### Demo Phase 3
 
