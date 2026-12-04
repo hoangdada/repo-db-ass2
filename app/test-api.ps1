@@ -138,6 +138,9 @@ try {
 
     $report = (Invoke-Api GET '/reports/assignment-stats?courseCode=CO2013&semester=261&minSubmissions=1&minLateCount=1').data
     Assert-Result ($report.Count -eq 1 -and $report[0].Assignment_ID -eq 7 -and $report[0].Late_Count -eq 1) 'Report did not apply WHERE and HAVING filters.'
+    $report = (Invoke-Api GET '/reports/assignment-stats?courseCode=CO2013&semester=261').data
+    $lab = $report | Where-Object Assignment_ID -eq 10
+    Assert-Result ($lab.Total_Reviews_Given -eq 0 -and $lab.Total_Reviews -eq 2 -and $lab.Expected_Reviews -eq 4) 'Report did not distinguish reviews given and received against the required total.'
     Assert-ApiError 400 GET '/reports/assignment-stats?minSubmissions=-1' $null 'minSubmissions'
     Assert-ApiError 404 GET '/students/32767/summary' $null 'Student not found.'
 

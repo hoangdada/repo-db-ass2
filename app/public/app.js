@@ -33,7 +33,7 @@ const screens = {
     endpoint: '/api/reports/assignment-stats',
     label: 'result',
     render: reportRow,
-    columns: 13,
+    columns: 14,
   },
 };
 const actions = {
@@ -169,7 +169,8 @@ function reportRow(report) {
   cell(row, decimal(report.Avg_Score));
   cell(row, decimal(report.Min_Score));
   cell(row, decimal(report.Max_Score));
-  cell(row, report.Total_Reviews);
+  cell(row, `${report.Total_Reviews_Given}/${report.Expected_Reviews}`, 'nowrap');
+  cell(row, `${report.Total_Reviews}/${report.Expected_Reviews}`, 'nowrap');
   cell(row, report.Submitted_Students, 'names');
   return row;
 }
@@ -263,7 +264,8 @@ function openEditor(mode, row) {
     context += '. Delete this submission and its attachment links?';
   } else {
     editor.elements.finalScore.value = row.Final_Score ?? '';
-    context += `. Completed ${row.Done_Reviews} of ${row.Number_Of_Review_Require} required peer reviews.`;
+    const required = row.Number_Of_Review_Require;
+    context += `. Reviews given ${row.Done_Reviews}/${required} · Reviews received ${row.Received_Reviews}/${required}.`;
   }
 
   byId('dialog-title').textContent = action.title;

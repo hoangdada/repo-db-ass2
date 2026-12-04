@@ -123,7 +123,7 @@ Nếu cần đổi cấu hình mặc định, chép `app/.env.example` thành `a
 
 Launcher dùng cơ sở dữ liệu đã chạy đủ script `01`–`07`. Nếu cần bộ dữ liệu demo riêng, chạy `.\reset_db.bat -Database bk_db_ass2_demo` và đặt `DB_NAME=bk_db_ass2_demo` trong `app/.env` trước khi mở app.
 
-Launcher báo cần cập nhật nếu cơ sở dữ liệu còn dùng thủ tục đính kèm cũ. Với `bk_db_ass2`, chạy lại `04_procedures_2.1.sql` và `06_procedures_2.3.sql` ở thư mục gốc trong SSMS, rồi mở lại ứng dụng. Hai script cập nhật thủ tục bằng `CREATE OR ALTER` và có thể chạy trên dữ liệu hiện có. Chỉ nạp các bản `staging_2.1` và `staging_2.3` vào cơ sở dữ liệu thử nghiệm bản nháp.
+Launcher báo cần cập nhật nếu cơ sở dữ liệu còn dùng thủ tục bài nộp hoặc thống kê cũ. Với `bk_db_ass2`, chạy lại `04_procedures_2.1.sql` và `06_procedures_2.3.sql` ở thư mục gốc trong SSMS, rồi mở lại ứng dụng. Hai script cập nhật thủ tục bằng `CREATE OR ALTER` và có thể chạy trên dữ liệu hiện có. Chỉ nạp các bản `staging_2.1` và `staging_2.3` vào cơ sở dữ liệu thử nghiệm bản nháp.
 
 ### Demo Phase 3
 

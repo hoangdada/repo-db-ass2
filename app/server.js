@@ -1,7 +1,7 @@
 const { once } = require('node:events');
 const { join } = require('node:path');
 const express = require('express');
-const { createDbPool, assertAttachmentProcedures, sql } = require('./db');
+const { createDbPool, assertDatabaseProcedures, sql } = require('./db');
 const input = require('./input');
 const queries = require('./queries');
 
@@ -143,7 +143,7 @@ async function start() {
   const pool = createDbPool();
   try {
     await pool.connect();
-    await assertAttachmentProcedures(pool);
+    await assertDatabaseProcedures(pool);
     const port = Number(process.env.PORT ?? 3000);
     const server = createApp(pool).listen(port, '127.0.0.1');
     await once(server, 'listening');

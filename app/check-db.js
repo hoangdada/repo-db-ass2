@@ -1,13 +1,13 @@
 require('dotenv').config({ quiet: true });
 
-const { createDbPool, assertAttachmentProcedures, sql } = require('./db');
+const { createDbPool, assertDatabaseProcedures, sql } = require('./db');
 
 async function checkDatabase() {
   const pool = createDbPool();
 
   try {
     await pool.connect();
-    await assertAttachmentProcedures(pool);
+    await assertDatabaseProcedures(pool);
     const { recordset: [database] } = await pool.request().query(`
       SELECT
         DB_NAME() AS databaseName,
