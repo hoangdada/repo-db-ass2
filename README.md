@@ -35,13 +35,15 @@ Kho lưu trữ hiện có các tệp và thư mục sau.
 ├── 03_alter_student_total_credits.sql
 ├── 04_procedures_2.1.sql
 ├── 05_triggers_2.2.sql
+├── 06_procedures_2.3.sql
+├── 07_functions_2.4.sql
 ├── README.md
 └── reset_db.bat
 ```
 
-### Vai trò 5 tệp SQL tại thư mục gốc
+### Vai trò 7 tệp SQL tại thư mục gốc
 
-Toàn bộ bộ script chạy tuần tự từ `01` đến `05` để dựng trọn vẹn cơ sở dữ liệu `bk_db_ass2` từ trạng thái trắng (và sẽ tự động nhận tiếp `06_procedures_2.3.sql`, `07_functions_2.4.sql` khi gộp xong hai mục đang triển khai).
+Các script chạy tuần tự từ `01` đến `07` để dựng cơ sở dữ liệu `bk_db_ass2` từ đầu.
 
 | Thứ tự | Tệp SQL | Giai đoạn | Nguyên tắc thay đổi | Bối cảnh và vai trò hiện tại |
 | --- | --- | --- | --- | --- |
@@ -50,10 +52,14 @@ Toàn bộ bộ script chạy tuần tự từ `01` đến `05` để dựng tr�
 | 03 | `03_alter_student_total_credits.sql` | Tiền đề 2.2 | Tiến không lùi | Migration bổ sung cột dẫn xuất `Student.Total_Credits` cùng `CK_Student_TotalCredits` và tính sẵn tổng tín chỉ ban đầu cho 10 sinh viên. Tách thành tệp `03` thay vì sửa thẳng vào `01` để giữ nguyên tắc không sửa ngược lược đồ gốc. |
 | 04 | `04_procedures_2.1.sql` | Phần 2.1 | Ghi đè tại chỗ | Gộp trọn 4 stored procedure quản lý bài nộp (`sp_DeleteSubmission`, `sp_InsertSubmission`, `sp_UpdateSubmission`, `sp_GradeSubmission`) với đầy đủ kiểm tra nghiệp vụ và xử lý giao dịch. |
 | 05 | `05_triggers_2.2.sql` | Phần 2.2 | Ghi đè tại chỗ | Gộp trọn 6 trigger của Mục 2.2 gồm chặn chu trình tiên quyết (`trg_IsPrerequisiteTo_NoCycle`), chặn vi phạm tiên quyết (`trg_Enrolls_CheckPrerequisite`), Domino Tầng 1 (`trg_Attempt_UpdateEnrollFinalScore`, `trg_Submission_UpdateEnrollFinalScore`) và Domino Tầng 2 (`trg_Enrolls_UpdateStudentTotalCredits`, `trg_Course_UpdateStudentTotalCredits`). |
+| 06 | `06_procedures_2.3.sql` | Phần 2.3 | Ghi đè tại chỗ | Tìm kiếm, lọc, sắp xếp bài nộp và thống kê theo bài tập, môn học, học kỳ. |
+| 07 | `07_functions_2.4.sql` | Phần 2.4 | Ghi đè tại chỗ | Tính GPA tích lũy, GPA học kỳ và tiến độ môn học. |
+
+`Submission` lưu bài tập và sinh viên. Khi bài tập dùng chung, `sp_SearchSubmissions` hiển thị một lớp học phần phù hợp với bộ lọc, ưu tiên kỳ mới nhất rồi đến mã môn. `sp_ReportAssignmentSubmissionStats` tính bài nộp vào từng nhóm môn và kỳ mà sinh viên đã đăng ký lớp có bài tập đó. Một bài nộp có thể xuất hiện trong số liệu của nhiều nhóm.
 
 ### Thư mục hỗ trợ và thư mục staging
 
-* `reset_db.bat` và `scripts/reset_db.ps1` xóa sạch và khởi tạo lại `bk_db_ass2` trên Windows theo đúng thứ tự `01` đến `05` (hỗ trợ chạy kèm tệp nháp qua `-ExtraScript` và dựng CSDL thử nghiệm riêng qua `-Database`), bỏ qua tệp trống và in báo cáo kiểm chứng gồm 19 bảng, số dòng, Stored Procedure, Trigger và Function.
+* `reset_db.bat` và `scripts/reset_db.ps1` xóa sạch và khởi tạo lại `bk_db_ass2` trên Windows theo thứ tự `01` đến `07`. Dùng `-Database` để chọn tên CSDL thử nghiệm riêng và `-ExtraScript` để chạy kèm tệp nháp. Tập lệnh bỏ qua tệp trống và in số bảng, số dòng, procedure, trigger và function.
 * `staging_1.1/`, `staging_2.1/`, `staging_2.2/`, `staging_2.3/` và `staging_2.4/` chứa mã nguồn nháp độc lập cùng tài liệu phân công cho từng giai đoạn để làm việc song song không xung đột. Xem chi tiết từng giai đoạn tại [`staging_2.2/README.md`](staging_2.2/README.md), [`staging_2.3/README.md`](staging_2.3/README.md) và [`staging_2.4/README.md`](staging_2.4/README.md).
 
 ## Quy trình khởi tạo và reset cơ sở dữ liệu
@@ -76,13 +82,13 @@ Tập lệnh `reset_db.bat` tự phát hiện instance SQL Server cục bộ (`l
 .\reset_db.bat -Server ".\SQLEXPRESS"
 ```
 
-3. Khi phát triển tệp nháp trong `staging_2.3/` hoặc `staging_2.4/`, bạn có thể reset nền `01` đến `05` rồi nạp thẳng tệp đang code trong một lệnh bằng `-ExtraScript` (có thể kèm `-Database` để thử trên CSDL riêng).
+3. Khi phát triển tệp nháp trong `staging_2.3/` hoặc `staging_2.4/`, dùng `-ExtraScript` để nạp tệp đó sau các script gốc vào CSDL thử nghiệm.
 
 ```powershell
-.\reset_db.bat -ExtraScript "staging_2.3\sp_SearchSubmissions_Khoi.sql"
+   .\reset_db.bat -Database bk_db_ass2_test -ExtraScript "staging_2.3\sp_SearchSubmissions_Khoi.sql"
 ```
 
-4. Kiểm tra bảng thống kê được in ra khi hoàn tất (mốc chuẩn hiện tại trên `main` là `19` bảng, `268` dòng, `Procedures (4)`, `Triggers (6)` và `Functions (0)`).
+4. Kiểm tra kết quả gồm `19` bảng, `268` dòng, `6` procedure, `6` trigger và `2` function.
 5. Mở SQL Server Management Studio (SSMS) và bấm **Refresh** trên `bk_db_ass2` để xem cấu trúc và dữ liệu mới.
 
 ### Cách 2. Chạy thủ công trong SSMS
@@ -91,8 +97,7 @@ Dùng cách này khi bạn muốn chạy trực tiếp từng tệp lệnh trong
 
 1. Mở SSMS và kết nối tới máy chủ SQL Server cục bộ.
 2. Mở tệp `01_create_table_1.1.sql` và nhấn **Execute (F5)** để tạo cơ sở dữ liệu `bk_db_ass2` và 19 bảng.
-3. Mở và chạy lần lượt `02_seed_data_1.2.sql`, `03_alter_student_total_credits.sql`, `04_procedures_2.1.sql` và `05_triggers_2.2.sql` theo đúng thứ tự tăng dần.
-4. Khi nhóm gộp thêm các tệp tiếp theo (`06_procedures_2.3.sql`, `07_functions_2.4.sql`), tiếp tục mở và nhấn **Execute (F5)** theo đúng thứ tự số.
+3. Mở và chạy lần lượt các tệp SQL từ `02_seed_data_1.2.sql` đến `07_functions_2.4.sql` theo thứ tự số.
 
 ## Cấu hình môi trường
 
