@@ -78,6 +78,37 @@ th, td { padding: .64rem .7rem; border-bottom: 1px solid var(--line); text-align
 th { color: #37445c; background: #f2f5fa; white-space: nowrap; }
 tbody tr:last-child td { border-bottom: 0; }
 td.nowrap { white-space: nowrap; }
+.submitted-on-time { color: #166534; }
+.submitted-late { color: #b91c1c; }
+.deadline-hint {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  margin-top: .15rem;
+  color: #667085;
+  font-size: .8rem;
+  font-weight: 400;
+}
+.deadline-lock {
+  position: relative;
+  width: .65rem;
+  height: .48rem;
+  margin-top: .22rem;
+  border: 1px solid currentColor;
+  border-radius: .12rem;
+}
+.deadline-lock::before {
+  position: absolute;
+  top: -.34rem;
+  left: 50%;
+  width: .4rem;
+  height: .34rem;
+  border: 1px solid currentColor;
+  border-bottom: 0;
+  border-radius: .25rem .25rem 0 0;
+  transform: translateX(-50%);
+  content: '';
+}
 td.row-title { min-width: 12rem; font-weight: 600; }
 td.names { min-width: 13rem; }
 td.file-links { white-space: nowrap; }
