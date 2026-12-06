@@ -375,4 +375,233 @@ IF EXISTS (
     THROW 50001, N'Seed peer reviews must be on or after the assignment deadline.', 1;
 
 COMMIT TRANSACTION;
+
+/*
+Phase 3 demo edge cases (SSMS)
+Run reset_db.bat -Database bk_db_ass2_demo_class to install scripts 01 through 07.
+If you have only the SQL files, replace bk_db_ass2 with bk_db_ass2_demo_class in the
+database setup statements in copies of scripts 01 through 07. Run those copies in order.
+Open a query connected to the demo database in SSMS.
+Copy the SQL between the BEGIN and END demo markers into a new query and execute it as one batch.
+Fixture changes roll back. SQL Server can still consume identity values.
+
+-- BEGIN PHASE 3 DEMO
+IF DB_NAME() NOT LIKE 'bk[_]db[_]ass2[_]demo[_]%'
+    THROW 51000, 'Select a separate bk_db_ass2_demo_* database in SSMS.', 1;
+IF @@TRANCOUNT <> 0
+    THROW 51000, 'Open a new query window with no active transaction.', 1;
+IF EXISTS (SELECT 1 FROM dbo.Submission WHERE Student_ID = 15 AND Assignment_ID = 7)
+   OR NOT EXISTS (SELECT 1 FROM dbo.Submission WHERE ID = 2 AND Student_ID = 8 AND Assignment_ID = 7 AND Final_Score IS NULL)
+    THROW 51000, 'The demo requires the fresh seed. Run this file before the live UI walkthrough.', 1;
+
+SET NOCOUNT ON;
+SET XACT_ABORT OFF;
+
+-- The expected error is checked directly against SQL Server's message.
+DECLARE @Cases TABLE (Number INT IDENTITY(1, 1), Case_Name NVARCHAR(120), Sql_Text NVARCHAR(MAX), Expected NVARCHAR(200));
+INSERT INTO @Cases (Case_Name, Sql_Text, Expected) VALUES
+    (N'Insert: invalid assignment ID', N'EXEC dbo.sp_InsertSubmission 0,15,N''Demo'';', N'Assignment_ID is invalid'),
+    (N'Insert: invalid student ID', N'EXEC dbo.sp_InsertSubmission 7,NULL,N''Demo'';', N'Student_ID is invalid'),
+    (N'Insert: student does not exist', N'EXEC dbo.sp_InsertSubmission 7,32767,N''Demo'';', N'does not exist in the system'),
+    (N'Insert: assignment does not exist', N'EXEC dbo.sp_InsertSubmission 32767,15,N''Demo'';', N'does not exist in the system'),
+    (N'Insert: blank title', N'EXEC dbo.sp_InsertSubmission 7,15,N''   '';', N'Title cannot be empty'),
+    (N'Insert: two attachment arguments', N'EXEC dbo.sp_InsertSubmission 7,15,N''Demo'', @File_Url=''https://example.com/a'', @File_Urls=N''[]'';', N'Provide either File_Url or File_Urls'),
+    (N'Insert: malformed attachment JSON', N'EXEC dbo.sp_InsertSubmission 7,15,N''Demo'', @File_Urls=N''['';', N'must be a JSON array'),
+    (N'Insert: JSON object instead of array', N'EXEC dbo.sp_InsertSubmission 7,15,N''Demo'', @File_Urls=N''{"url":"https://example.com/a"}'';', N'must be a JSON array'),
+    (N'Insert: array contains a number', N'EXEC dbo.sp_InsertSubmission 7,15,N''Demo'', @File_Urls=N''[1]'';', N'must be a non-empty string'),
+    (N'Insert: array contains an empty URL', N'EXEC dbo.sp_InsertSubmission 7,15,N''Demo'', @File_Urls=N''[" "]'';', N'must be a non-empty string'),
+    (N'Insert: bad URL scheme', N'EXEC dbo.sp_InsertSubmission 7,15,N''Demo'', @File_Urls=N''["abc.pdf"]'';', N'must start with http:// or https://'),
+    (N'Insert: URL with internal whitespace', N'EXEC dbo.sp_InsertSubmission 7,15,N''Demo'', @File_Urls=N''["https://example.com/a b"]'';', N'and contain no whitespace'),
+    (N'Insert: URL longer than 300 bytes', N'DECLARE @u NVARCHAR(MAX) = N''["https://example.com/'' + REPLICATE(N''a'',301) + N''"]''; EXEC dbo.sp_InsertSubmission 7,15,N''Demo'', @File_Urls=@u;', N'must fit in 300 bytes'),
+    (N'Insert: duplicate URL after trimming', N'EXEC dbo.sp_InsertSubmission 7,15,N''Demo'', @File_Urls=N''["https://example.com/a"," https://example.com/a "]'';', N'must be unique'),
+    (N'Insert: student not enrolled', N'EXEC dbo.sp_InsertSubmission 7,16,N''Demo'';', N'has not enrolled'),
+    (N'Insert: enrolled in the course but in another section', N'EXEC dbo.sp_InsertSubmission 10,13,N''Demo'';', N'has not enrolled'),
+    (N'Insert: day before open date', N'EXEC dbo.sp_InsertSubmission 7,15,N''Demo'',''2026-09-19T23:59:00'';', N'not open for submission yet'),
+    (N'Resubmit: graded row', N'EXEC dbo.sp_InsertSubmission 7,10,N''Demo'';', N'Final_Score already exists'),
+    (N'Resubmit: row has received peer reviews', N'EXEC dbo.sp_InsertSubmission 7,8,N''Demo'';', N'already has peer review data'),
+    (N'Update: NULL key', N'EXEC dbo.sp_UpdateSubmission NULL,7,8,N''Demo'';', N'can not be NULL'),
+    (N'Update: mismatched key', N'EXEC dbo.sp_UpdateSubmission 2,7,15,N''Demo'';', N'Submission does not exist'),
+    (N'Update: graded row', N'EXEC dbo.sp_UpdateSubmission 4,7,10,N''Demo'';', N'Can not update graded Submission'),
+    (N'Update: blank title', N'EXEC dbo.sp_UpdateSubmission 2,7,8,N''   '';', N'Invalid new title'),
+    (N'Delete: NULL key', N'EXEC dbo.sp_DeleteSubmission 2,NULL,8;', N'cannot be NULL'),
+    (N'Delete: mismatched key', N'EXEC dbo.sp_DeleteSubmission 2,7,15;', N'Submission does not exist'),
+    (N'Delete: graded row', N'EXEC dbo.sp_DeleteSubmission 4,7,10;', N'Final_Score already exists'),
+    (N'Delete: row has received peer reviews', N'EXEC dbo.sp_DeleteSubmission 2,7,8;', N'already has peer review data'),
+    (N'Grade: NULL key', N'EXEC dbo.sp_GradeSubmission NULL,7,8,8.75;', N'cannot be NULL'),
+    (N'Grade: NULL score', N'EXEC dbo.sp_GradeSubmission 2,7,8,NULL;', N'Final_Score cannot be NULL'),
+    (N'Grade: negative score', N'EXEC dbo.sp_GradeSubmission 2,7,8,-0.01;', N'must be between 0.00 and 10.00'),
+    (N'Grade: score above ten', N'EXEC dbo.sp_GradeSubmission 2,7,8,10.01;', N'must be between 0.00 and 10.00'),
+    (N'Grade: mismatched key', N'EXEC dbo.sp_GradeSubmission 2,7,15,8.75;', N'No submission was found'),
+    (N'Grade: received 2/2 but given only 1/2', N'EXEC dbo.sp_GradeSubmission 3,7,9,8.75;', N'only 1/2 required peer reviews'),
+    (N'Prerequisite graph: same course', N'INSERT dbo.Is_Prerequisite_To VALUES (''CO2013'',''CO2013'');', N'CK_IsPrerequisiteTo_NoSelfLoop'),
+    (N'Prerequisite graph: direct cycle', N'INSERT dbo.Is_Prerequisite_To VALUES (''CO2013'',''CO2003'');', N'Circular prerequisite dependency'),
+    (N'Prerequisite graph: indirect cycle via update', N'UPDATE dbo.Is_Prerequisite_To SET Pre_Course_Code=''CO2013'',Post_Course_Code=''CO1005'' WHERE Pre_Course_Code=''MT1003'' AND Post_Course_Code=''MT1005'';', N'Circular prerequisite dependency'),
+    (N'Prerequisite graph: mixed valid and cyclic rows', N'INSERT dbo.Is_Prerequisite_To VALUES (''CH1003'',''CO2017''),(''CO2013'',''CO1005'');', N'Circular prerequisite dependency'),
+    (N'Enrollment: missing prerequisites', N'INSERT dbo.Enrolls VALUES (16,''CO2013'',''261'',''CLC'',''CC06'',NULL);', N'was not passed with a score above 4.00 in an earlier semester'),
+    (N'Enrollment: prerequisite exactly 4.00', N'INSERT dbo.Enrolls VALUES (11,''MT1005'',''242'',''DT'',''DT01'',NULL);', N'prerequisite course MT1003 was not passed'),
+    (N'Enrollment: prerequisite passed in the same semester', N'BEGIN TRAN; INSERT dbo.Session VALUES (''MT1003'',''242'',''CLC'',''CC01'',3); INSERT dbo.Enrolls VALUES (16,''MT1003'',''242'',''CLC'',''CC01'',9); INSERT dbo.Enrolls VALUES (16,''MT1005'',''242'',''DT'',''DT01'',NULL);', N'prerequisite course MT1003 was not passed'),
+    (N'Enrollment: decrease sole qualifying prerequisite', N'UPDATE dbo.Enrolls SET Final_Score=4.00 WHERE Student_ID=7 AND Course_Code=''CO2003'' AND Semester=''251'';', N'this would invalidate the prerequisite'),
+    (N'Enrollment: delete sole qualifying prerequisite', N'DELETE dbo.Enrolls WHERE Student_ID=7 AND Course_Code=''CO2003'' AND Semester=''251'';', N'this would invalidate the prerequisite');
+
+DECLARE @Number INT = 1, @Case_Name NVARCHAR(120), @Sql_Text NVARCHAR(MAX), @Expected NVARCHAR(200), @Actual NVARCHAR(4000);
+DECLARE @Results TABLE (Number INT, Case_Name NVARCHAR(120), Result VARCHAR(4), Sql_Message NVARCHAR(4000));
+WHILE EXISTS (SELECT 1 FROM @Cases WHERE Number = @Number)
+BEGIN
+    SELECT @Case_Name = Case_Name, @Sql_Text = Sql_Text, @Expected = Expected FROM @Cases WHERE Number = @Number;
+    SET @Actual = NULL;
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        EXEC sys.sp_executesql @Sql_Text;
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        SET @Actual = ERROR_MESSAGE();
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    END CATCH;
+    INSERT @Results VALUES (@Number, @Case_Name, CASE WHEN CHARINDEX(@Expected, @Actual) > 0 THEN 'PASS' ELSE 'FAIL' END, @Actual);
+    SET @Number += 1;
+END;
+SELECT * FROM @Results ORDER BY Number;
+IF EXISTS (SELECT 1 FROM @Results WHERE Result = 'FAIL')
+    THROW 51001, 'An error case did not return the expected SQL Server message.', 1;
+
+-- Positive flows and result rows. Independent transactions keep them repeatable.
+BEGIN TRY
+    BEGIN TRANSACTION;
+    EXEC dbo.sp_InsertSubmission 7,15,N'  Phase 3 demo  ','2026-09-20T00:00:00', @File_Url='https://example.com/legacy.pdf';
+    DECLARE @Old_ID SMALLINT = (SELECT ID FROM dbo.Submission WHERE Student_ID=15 AND Assignment_ID=7);
+    EXEC dbo.sp_InsertSubmission 7,15,N'Phase 3 demo v2','2026-10-18T23:59:00', @File_Urls=N'["https://example.com/a.pdf","https://example.com/b.pdf"]';
+    DECLARE @New_ID SMALLINT = (SELECT ID FROM dbo.Submission WHERE Student_ID=15 AND Assignment_ID=7);
+    IF @New_ID = @Old_ID OR EXISTS (SELECT 1 FROM dbo.Submission_file_url WHERE Submission_ID=@Old_ID)
+       OR (SELECT COUNT(*) FROM dbo.Submission_file_url WHERE Submission_ID=@New_ID) <> 2
+        THROW 51002, 'Resubmission did not replace the old links with two new links.', 1;
+    EXEC dbo.sp_SearchSubmissions @Student_ID=15, @Assignment_ID=7, @Submit_Status='ON_TIME';
+    EXEC dbo.sp_UpdateSubmission @New_ID,7,15,N'Phase 3 demo renamed';
+    IF (SELECT COUNT(*) FROM dbo.Submission_file_url WHERE Submission_ID=@New_ID) <> 2
+        THROW 51002, 'Title update unexpectedly changed the attachment count.', 1;
+    EXEC dbo.sp_DeleteSubmission @New_ID,7,15;
+    IF EXISTS (SELECT 1 FROM dbo.Submission_file_url WHERE Submission_ID=@New_ID)
+        THROW 51002, 'Deleting the submission left attachment rows behind.', 1;
+    EXEC dbo.sp_InsertSubmission 7,15,N'Late without attachments','2026-10-19T00:00:00', @File_Urls=N'[]';
+    EXEC dbo.sp_SearchSubmissions @Student_ID=15, @Assignment_ID=7, @Submit_Status='LATE';
+    ROLLBACK TRANSACTION;
+
+    BEGIN TRANSACTION;
+    -- Keep the deadline error reproducible even after December 2026.
+    UPDATE dbo.Assignment SET Deadline=DATEADD(DAY,1,SYSDATETIME()) WHERE ID=8;
+    BEGIN TRY
+        EXEC dbo.sp_GradeSubmission 1,8,7,9.00;
+        THROW 51002, 'Expected a future-deadline error.', 1;
+    END TRY
+    BEGIN CATCH
+        IF CHARINDEX(N'cannot be graded until its deadline has passed', ERROR_MESSAGE()) = 0 THROW;
+        SELECT N'Grade blocked before deadline' AS Demo, ERROR_MESSAGE() AS Sql_Message;
+    END CATCH;
+    -- Negative finding: direct DML accepts an early review despite the seed guard.
+    INSERT dbo.Peer_review (Student_ID_Review,Submission_ID,Assignment_ID,Student_ID_Submit,Review_Date,Comment)
+    VALUES (8,1,8,7,SYSDATETIME(),N'Early review used to verify the runtime rule.');
+    SELECT N'Early review accepted by runtime' AS Demo, p.Review_Date, a.Deadline
+    FROM dbo.Peer_review AS p JOIN dbo.Assignment AS a ON a.ID=p.Assignment_ID
+    WHERE p.Student_ID_Review=8 AND p.Submission_ID=1;
+    ROLLBACK TRANSACTION;
+
+    BEGIN TRANSACTION;
+    -- One complete Student -> Reviews -> Instructor -> Student sequence.
+    DECLARE @Student_Table TABLE (Stage INT, Demo NVARCHAR(80), Credits INT, Cumulative_GPA DECIMAL(4,2), Semester_GPA DECIMAL(4,2), Progress_Pct DECIMAL(5,2));
+    INSERT @Student_Table SELECT 0,N'Fresh seed',Total_Credits,dbo.fn_CalculateStudentGPA(15,NULL),dbo.fn_CalculateStudentGPA(15,'261'),dbo.fn_EvaluateCourseProgress(15,'CO2013','261') FROM dbo.Student WHERE ID=15;
+    EXEC dbo.sp_InsertSubmission 7,15,N'Peer review and grade demo','2026-10-18T23:59:00';
+    SET @New_ID = (SELECT ID FROM dbo.Submission WHERE Student_ID=15 AND Assignment_ID=7);
+    INSERT @Student_Table SELECT 1,N'Submitted, reviews given 0/2',Total_Credits,dbo.fn_CalculateStudentGPA(15,NULL),dbo.fn_CalculateStudentGPA(15,'261'),dbo.fn_EvaluateCourseProgress(15,'CO2013','261') FROM dbo.Student WHERE ID=15;
+    INSERT dbo.Peer_review VALUES (15,2,7,8,'2026-10-19T09:00:00',N'Phase 3 demo review one.');
+    INSERT @Student_Table SELECT 2,N'Reviews given 1/2',Total_Credits,dbo.fn_CalculateStudentGPA(15,NULL),dbo.fn_CalculateStudentGPA(15,'261'),dbo.fn_EvaluateCourseProgress(15,'CO2013','261') FROM dbo.Student WHERE ID=15;
+    INSERT dbo.Peer_review VALUES (15,3,7,9,'2026-10-19T09:05:00',N'Phase 3 demo review two.');
+    INSERT @Student_Table SELECT 3,N'Reviews given 2/2',Total_Credits,dbo.fn_CalculateStudentGPA(15,NULL),dbo.fn_CalculateStudentGPA(15,'261'),dbo.fn_EvaluateCourseProgress(15,'CO2013','261') FROM dbo.Student WHERE ID=15;
+    EXEC dbo.sp_GradeSubmission @New_ID,7,15,9.00;
+    INSERT @Student_Table SELECT 4,N'Assignment graded 9.00',Total_Credits,dbo.fn_CalculateStudentGPA(15,NULL),dbo.fn_CalculateStudentGPA(15,'261'),dbo.fn_EvaluateCourseProgress(15,'CO2013','261') FROM dbo.Student WHERE ID=15;
+    SELECT * FROM @Student_Table ORDER BY Stage;
+    IF NOT EXISTS (SELECT 1 FROM @Student_Table WHERE Stage=3 AND Credits=14 AND Progress_Pct=16.67)
+       OR NOT EXISTS (SELECT 1 FROM @Student_Table WHERE Stage=4 AND Credits=18 AND Cumulative_GPA=8.03 AND Semester_GPA=9.00 AND Progress_Pct=16.67)
+        THROW 51002, 'The observed progress and grade sequence did not match the seed.', 1;
+    EXEC dbo.sp_ReportAssignmentSubmissionStats 1,'CO2013','261',1,1,8.87;
+    EXEC dbo.sp_ReportAssignmentSubmissionStats 1,'CO2013','261',1,1,8.88;
+    UPDATE dbo.Submission SET Final_Score=NULL WHERE ID=@New_ID;
+    SELECT N'Only graded assignment set back to NULL' AS Demo, e.Final_Score, s.Total_Credits
+    FROM dbo.Enrolls AS e JOIN dbo.Student AS s ON s.ID=e.Student_ID WHERE e.Student_ID=15 AND e.Course_Code='CO2013' AND e.Semester='261';
+    ROLLBACK TRANSACTION;
+
+    BEGIN TRANSACTION;
+    EXEC dbo.sp_GradeSubmission 2,7,8,0.00;
+    EXEC dbo.sp_GradeSubmission 2,7,8,10.00;
+    EXEC dbo.sp_GradeSubmission 2,7,8,8.75;
+    SELECT N'Quiz best is 8.50, assignment is 8.75' AS Demo, e.Final_Score, s.Total_Credits
+    FROM dbo.Enrolls AS e JOIN dbo.Student AS s ON s.ID=e.Student_ID WHERE e.Student_ID=8 AND e.Course_Code='CO2013' AND e.Semester='261';
+    UPDATE dbo.Course SET Number_Of_Credits=5 WHERE Code='CO2013';
+    SELECT N'Course credits change, passing student and ungraded student' AS Demo, ID, Total_Credits FROM dbo.Student WHERE ID IN (8,15) ORDER BY ID;
+    UPDATE dbo.Submission SET Final_Score=NULL WHERE ID=2;
+    SELECT N'Assignment score removed, quiz score remains' AS Demo, Final_Score FROM dbo.Enrolls WHERE Student_ID=8 AND Course_Code='CO2013' AND Semester='261';
+    ROLLBACK TRANSACTION;
+
+    BEGIN TRANSACTION;
+    INSERT dbo.Attempt VALUES (15,1,'2026-09-21T10:00:00',4.99,120), (15,1,'2026-09-21T11:00:00',NULL,120);
+    SELECT N'Quiz 1: 4.99 and NULL' AS Demo, Final_Score, dbo.fn_EvaluateCourseProgress(15,'CO2013','261') AS Progress_Pct FROM dbo.Enrolls WHERE Student_ID=15 AND Course_Code='CO2013' AND Semester='261';
+    UPDATE dbo.Attempt SET Score=5.00 WHERE Student_ID=15 AND Quiz_ID=1 AND Score=4.99;
+    SELECT N'Quiz 1: equal to 5.00' AS Demo, Final_Score, dbo.fn_EvaluateCourseProgress(15,'CO2013','261') AS Progress_Pct FROM dbo.Enrolls WHERE Student_ID=15 AND Course_Code='CO2013' AND Semester='261';
+    INSERT dbo.Attempt VALUES (15,1,'2026-09-21T12:00:00',8.00,120);
+    SELECT N'Quiz 1: best attempt 8.00' AS Demo, Final_Score FROM dbo.Enrolls WHERE Student_ID=15 AND Course_Code='CO2013' AND Semester='261';
+    DELETE dbo.Attempt WHERE Student_ID=15 AND Quiz_ID=1 AND Score=8.00;
+    SELECT N'Quiz 1: after removing best attempt' AS Demo, Final_Score FROM dbo.Enrolls WHERE Student_ID=15 AND Course_Code='CO2013' AND Semester='261';
+    DELETE dbo.Attempt WHERE Student_ID=15 AND Quiz_ID=1;
+    SELECT N'Quiz 1: no attempts left' AS Demo, Final_Score, dbo.fn_EvaluateCourseProgress(15,'CO2013','261') AS Progress_Pct FROM dbo.Enrolls WHERE Student_ID=15 AND Course_Code='CO2013' AND Semester='261';
+    ROLLBACK TRANSACTION;
+
+    BEGIN TRANSACTION;
+    EXEC dbo.sp_GradeSubmission 7,9,7,10.00;
+    SELECT N'Lab 1 requires zero reviews and accepts grade 10.00' AS Demo, Final_Score FROM dbo.Submission WHERE ID=7;
+    DELETE dbo.Submission WHERE ID=7;
+    SELECT N'Direct DELETE: Lab 1 no longer counts toward progress' AS Demo, dbo.fn_EvaluateCourseProgress(7,'CO2013','261') AS Progress_Pct, Final_Score
+    FROM dbo.Enrolls WHERE Student_ID=7 AND Course_Code='CO2013' AND Semester='261';
+    ROLLBACK TRANSACTION;
+
+    BEGIN TRANSACTION;
+    INSERT dbo.Is_Prerequisite_To VALUES ('CH1003','CO2017');
+    SELECT N'Acyclic edge saved' AS Demo, * FROM dbo.Is_Prerequisite_To WHERE Pre_Course_Code='CH1003' AND Post_Course_Code='CO2017';
+    SELECT N'Exact 4.00 does not earn credits' AS Demo, Total_Credits FROM dbo.Student WHERE ID=11;
+    UPDATE dbo.Enrolls SET Final_Score=4.01 WHERE Student_ID=11 AND Course_Code='MT1003' AND Semester='241';
+    INSERT dbo.Enrolls VALUES (11,'MT1005','242','DT','DT01',NULL);
+    SELECT N'4.01 in an earlier semester qualifies' AS Demo, e.Student_ID,e.Course_Code,e.Semester,s.Total_Credits
+    FROM dbo.Enrolls AS e JOIN dbo.Student AS s ON s.ID=e.Student_ID WHERE e.Student_ID=11 AND e.Course_Code='MT1005';
+    INSERT dbo.Enrolls VALUES (7,'CO2003','252','CLC','CC01',8.00);
+    SELECT N'Passing the same course in two semesters' AS Demo, Total_Credits FROM dbo.Student WHERE ID=7;
+    DELETE dbo.Enrolls WHERE Student_ID=7 AND Course_Code='CO2003' AND Semester='251';
+    SELECT N'Alternative passing enrollment still qualifies' AS Demo, Total_Credits FROM dbo.Student WHERE ID=7;
+    INSERT dbo.Enrolls VALUES (16,'CO1005','241','CLC','CC01',4.00);
+    SELECT N'4.00 alone earns zero credits' AS Demo, Total_Credits FROM dbo.Student WHERE ID=16;
+    UPDATE dbo.Enrolls SET Final_Score=4.01 WHERE Student_ID=16 AND Course_Code='CO1005';
+    SELECT N'4.01 earns course credits' AS Demo, Total_Credits FROM dbo.Student WHERE ID=16;
+    DELETE dbo.Enrolls WHERE Student_ID=16 AND Course_Code='CO1005';
+    SELECT N'Deleting the only pass removes those credits' AS Demo, Total_Credits FROM dbo.Student WHERE ID=16;
+    ROLLBACK TRANSACTION;
+
+    SELECT N'Function return values and boundaries' AS Demo,
+        dbo.fn_CalculateStudentGPA(32767,NULL) AS GPA_Unknown_Student,
+        dbo.fn_CalculateStudentGPA(11,'260') AS GPA_Invalid_Semester,
+        dbo.fn_CalculateStudentGPA(11,'261') AS GPA_No_Grades,
+        dbo.fn_CalculateStudentGPA(11,NULL) AS GPA_With_Retake,
+        dbo.fn_EvaluateCourseProgress(NULL,'CO2013','261') AS Progress_Null_Input,
+        dbo.fn_EvaluateCourseProgress(16,'CO2013','261') AS Progress_Not_Enrolled,
+        dbo.fn_EvaluateCourseProgress(7,'CO1005','241') AS Progress_No_Quiz_Or_Assignment,
+        dbo.fn_EvaluateCourseProgress(7,'CO2013','261') AS Progress_Quiz_At_Threshold_And_Zero_Review_Lab;
+    EXEC dbo.sp_SearchSubmissions @Course_Code='CO2013', @Semester='261', @Assignment_ID=7, @Submit_Status='LATE', @Grade_Status='UNGRADED';
+    EXEC dbo.sp_SearchSubmissions @Course_Code='CO2013', @Semester='261', @Assignment_ID=7, @Keyword=N'BK-LMS', @Sort_By='TITLE_ASC';
+    EXEC dbo.sp_SearchSubmissions @Course_Code='CO2013', @Semester='261', @Assignment_ID=7, @Keyword=N'No candidate matches this';
+    EXEC dbo.sp_ReportAssignmentSubmissionStats @Course_Code='CO3093', @Semester='261';
+    EXEC dbo.sp_ReportAssignmentSubmissionStats @Department_ID=1,@Course_Code='CO2013',@Semester='261',@Min_Submissions=1,@Min_Late_Count=1,@Min_Avg_Score=8.75;
+    EXEC dbo.sp_ReportAssignmentSubmissionStats @Department_ID=1,@Course_Code='CO2013',@Semester='261',@Min_Submissions=6,@Min_Late_Count=1;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+    THROW;
+END CATCH;
+-- END PHASE 3 DEMO
+*/
 GO
