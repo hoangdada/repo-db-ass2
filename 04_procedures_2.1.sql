@@ -55,9 +55,8 @@ BEGIN
           AND Student_ID = @Student_ID;
     END TRY
     BEGIN CATCH
-        DECLARE @ErrorMessage NVARCHAR(4000) = ERROR_MESSAGE();
-        RAISERROR(N'System error while deleting submission: %s', 16, 1, @ErrorMessage);
-        RETURN;
+        DECLARE @ErrorMessage NVARCHAR(2048) = N'System error while deleting submission: ' + ERROR_MESSAGE();
+        ;THROW 50000, @ErrorMessage, 1;
     END CATCH
 END;
 GO
