@@ -366,5 +366,13 @@ VALUES
     (12, 6, 7,  13, '2026-10-22T11:40:00', N'Diagram for class CC01 includes all entities and key attributes, presented clearly and easy to follow.'),
     (13, 4, 7,  10, '2026-10-23T15:00:00', N'Good analysis of non-standard constraints and clear mapping table from EERD to the relational model.');
 
+IF EXISTS (
+    SELECT 1
+    FROM dbo.Peer_review AS pr
+    JOIN dbo.Assignment AS a ON a.ID = pr.Assignment_ID
+    WHERE pr.Review_Date < a.Deadline
+)
+    THROW 50001, N'Seed peer reviews must be on or after the assignment deadline.', 1;
+
 COMMIT TRANSACTION;
 GO

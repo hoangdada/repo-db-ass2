@@ -11,6 +11,7 @@ const cancelButton = byId('cancel-edit');
 const dialogError = byId('dialog-error');
 const actionMessage = byId('submission-message');
 const summary = byId('student-summary');
+const assignmentDeadlines = new Map();
 
 const screens = {
   submissions: {
@@ -22,7 +23,7 @@ const screens = {
     endpoint: '/api/submissions',
     label: 'submission',
     render: submissionRow,
-    columns: 12,
+    columns: 11,
   },
   report: {
     button: byId('show-report'),
@@ -95,6 +96,26 @@ function dateTime(value) {
   return value ? dateFormat.format(new Date(value)) : '—';
 }
 
+function deadlineHint(deadline) {
+  const hint = document.createElement('span');
+  hint.className = 'deadline-hint';
+  const lock = document.createElement('span');
+  lock.className = 'deadline-lock';
+  lock.setAttribute('aria-hidden', 'true');
+  const time = document.createElement('time');
+  time.dateTime = deadline;
+  time.textContent = dateTime(deadline);
+  time.setAttribute('aria-label', `Deadline ${time.textContent}`);
+  hint.append(lock, time);
+  return hint;
+}
+
+function showAssignmentDeadline() {
+  const deadline = assignmentDeadlines.get(editor.elements.assignmentId.value);
+  const hint = byId('assignment-deadline');
+  hint.replaceChildren(...(deadline ? [deadlineHint(deadline)] : []));
+}
+
 function courseSession(row) {
   return row.Course_Code ? `${row.Course_Code.trim()} / ${row.Semester}` : '—';
 }
@@ -137,8 +158,14 @@ function submissionRow(submission) {
   cell(row, submission.Assignment_Title);
   cell(row, courseSession(submission), 'nowrap');
   cell(row, submission.Student_Name, 'nowrap');
-  cell(row, dateTime(submission.Submit_Time), 'nowrap');
-  cell(row, submission.Submit_Status, 'nowrap');
+  const submitted = document.createElement('time');
+  submitted.dateTime = submission.Submit_Time;
+  submitted.textContent = dateTime(submission.Submit_Time);
+  submitted.title = submission.Submit_Status;
+  submitted.setAttribute('aria-label', `${submitted.textContent} · ${submission.Submit_Status}`);
+  if (submission.Submit_Status === 'On Time') submitted.className = 'submitted-on-time';
+  if (submission.Submit_Status === 'Late') submitted.className = 'submitted-late';
+  cell(row, '', 'nowrap').append(submitted, deadlineHint(submission.Deadline));
   const requiredReviews = submission.Number_Of_Review_Require;
   cell(row, `${submission.Done_Reviews}/${requiredReviews}`, 'nowrap');
   cell(row, `${submission.Received_Reviews}/${requiredReviews}`, 'nowrap');
@@ -256,6 +283,7 @@ function openEditor(mode, row) {
   if (mode === 'insert') {
     const assignment = screens.submissions.form.elements.assignmentId.value;
     if (assignment) editor.elements.assignmentId.value = assignment;
+    showAssignmentDeadline();
     context += '. If you already submitted this assignment, this will resubmit it.';
   } else if (mode === 'update') {
     editor.elements.title.value = row.Submission_Title;
@@ -331,6 +359,7 @@ dialog.addEventListener('cancel', (event) => {
 });
 cancelButton.addEventListener('click', () => dialog.close());
 addButton.addEventListener('click', () => openEditor('insert'));
+editor.elements.assignmentId.addEventListener('change', showAssignmentDeadline);
 role.addEventListener('change', () => showScreen(currentScreen));
 student.addEventListener('change', () => showScreen('submissions'));
 
@@ -362,6 +391,7 @@ async function initialize() {
     addOptions(student, data.students, (item) => item.id, (item) => `#${item.id} · ${item.fullName}`);
     if (data.students.some(({ id }) => id === 15)) student.value = '15';
     const assignmentLabel = (item) => `#${item.id} · ${item.title}`;
+    for (const item of data.assignments) assignmentDeadlines.set(String(item.id), item.deadline);
     addOptions(editor.elements.assignmentId, data.assignments, (item) => item.id, assignmentLabel);
     addOptions(screens.submissions.form.elements.assignmentId, data.assignments, (item) => item.id, assignmentLabel);
     addOptions(screens.report.form.elements.departmentId, data.departments, (item) => item.id, (item) => item.name);
