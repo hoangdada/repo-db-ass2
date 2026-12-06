@@ -72,8 +72,11 @@ function createApp(pool) {
 
   app.put('/api/submissions/:id', async (req, res) => {
     const body = req.body ?? {};
+    const fileUrls = input.attachmentUrls(body.fileUrls);
     const request = submissionKey(pool, req.params.id, body)
-      .input('New_title', sql.NVarChar(250), input.text(body.newTitle, 'newTitle', 250));
+      .input('New_title', sql.NVarChar(250), input.text(body.newTitle, 'newTitle', 250))
+      .input('File_Url', sql.VarChar(300), input.text(body.fileUrl, 'fileUrl', 300) || null);
+    if (fileUrls !== null) request.input('File_Urls', sql.NVarChar(sql.MAX), JSON.stringify(fileUrls));
     res.json(await executeProcedure(request, 'dbo.sp_UpdateSubmission'));
   });
 
