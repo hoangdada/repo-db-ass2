@@ -265,7 +265,9 @@ CREATE OR ALTER PROCEDURE [dbo].[sp_UpdateSubmission]
     @Submission_ID  SMALLINT,
     @Assignment_ID  SMALLINT,
     @Student_ID     SMALLINT,
-    @New_title      NVARCHAR(250)
+    @New_title      NVARCHAR(250),
+    @File_Url       VARCHAR(300) = NULL,
+    @File_Urls      NVARCHAR(MAX) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -277,6 +279,20 @@ BEGIN
     END
 
     DECLARE @CurrentTime DATETIME2 = SYSDATETIME();
+
+
+    DECLARE @Deadline DATETIME2;
+
+    SELECT @Deadline = A.Deadline
+    FROM Assignment AS A
+    WHERE ID = @Assignment_ID;
+
+    IF @CurrentTime > @Deadline
+    BEGIN
+        RAISERROR(N'Can not update Submission after deadline', 16, 1);
+        RETURN;
+    END
+
 
     DECLARE @Final_Score DECIMAL(4, 2);
     DECLARE @Submit_Time DATETIME2;
@@ -304,20 +320,95 @@ BEGIN
         RETURN;
     END
 
+    IF @File_Url IS NOT NULL AND @File_Urls IS NOT NULL
+    BEGIN
+        RAISERROR(N'Provide either File_Url or File_Urls.', 16, 1);
+        RETURN;
+    END
+
+    DECLARE @Attachments TABLE (
+        File_Url NVARCHAR(MAX),
+        Json_Type INT NOT NULL
+    );
+
+    IF @File_Urls IS NOT NULL
+    BEGIN
+        IF ISJSON(@File_Urls) <> 1
+            OR LEFT(LTRIM(TRANSLATE(@File_Urls, NCHAR(9) + NCHAR(10) + NCHAR(13), N'   ')), 1) <> N'['
+        BEGIN
+            RAISERROR(N'File_Urls must be a JSON array of URLs.', 16, 1);
+            RETURN;
+        END
+
+        INSERT INTO @Attachments (File_Url, Json_Type)
+        SELECT LTRIM(RTRIM([value])), [type] FROM OPENJSON(@File_Urls);
+    END
+    ELSE IF @File_Url IS NOT NULL
+    BEGIN
+        INSERT INTO @Attachments (File_Url, Json_Type) VALUES (LTRIM(RTRIM(@File_Url)), 1);
+    END
+
+    IF EXISTS (SELECT 1 FROM @Attachments WHERE Json_Type <> 1 OR File_Url = N'')
+    BEGIN
+        RAISERROR(N'Each attachment URL must be a non-empty string.', 16, 1);
+        RETURN;
+    END
+
+    IF EXISTS (
+        SELECT 1
+        FROM @Attachments
+        WHERE (File_Url NOT LIKE N'http://_%' AND File_Url NOT LIKE N'https://_%')
+            OR PATINDEX(N'%[ ' + NCHAR(9) + NCHAR(10) + NCHAR(13) + N']%', File_Url) > 0
+    )
+    BEGIN
+        RAISERROR(N'Each attachment URL must start with http:// or https:// and contain no whitespace.', 16, 1);
+        RETURN;
+    END
+
+    IF EXISTS (
+        SELECT 1
+        FROM @Attachments
+        WHERE DATALENGTH(CONVERT(VARCHAR(MAX), File_Url)) > 300
+            OR CONVERT(VARBINARY(MAX), File_Url)
+                <> CONVERT(VARBINARY(MAX), CONVERT(NVARCHAR(MAX), CONVERT(VARCHAR(MAX), File_Url)))
+    )
+    BEGIN
+        RAISERROR(N'Each attachment URL must fit in 300 bytes. Percent-encode unsupported characters.', 16, 1);
+        RETURN;
+    END
+
+    IF EXISTS (
+        SELECT CONVERT(VARCHAR(300), File_Url)
+        FROM @Attachments
+        GROUP BY CONVERT(VARCHAR(300), File_Url)
+        HAVING COUNT(*) > 1
+    )
+    BEGIN
+        RAISERROR(N'Attachment URLs must be unique.', 16, 1);
+        RETURN;
+    END
+
     BEGIN TRY
+        BEGIN TRANSACTION;
+
         UPDATE Submission
         SET Title = @New_title, Submit_Time = @CurrentTime
         WHERE ID = @Submission_ID AND Assignment_ID = @Assignment_ID AND Student_ID = @Student_ID;
+
+        DELETE FROM Submission_file_url
+        WHERE Submission_ID = @Submission_ID AND Assignment_ID = @Assignment_ID AND Student_ID = @Student_ID;
+
+        INSERT INTO Submission_file_url (Submission_ID, Assignment_ID, Student_ID, File_Url)
+        SELECT @Submission_ID, @Assignment_ID, @Student_ID, CONVERT(VARCHAR(300), File_Url)
+        FROM @Attachments;
+
+        COMMIT TRANSACTION;
     END TRY
     BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
         THROW;
     END CATCH;
-
-    DECLARE @Deadline DATETIME2;
-
-    SELECT @Deadline = A.Deadline
-    FROM Assignment AS A
-    WHERE ID = @Assignment_ID;
 
     DECLARE @DiffMinutes INT = ABS(DATEDIFF(MINUTE, @Deadline, @CurrentTime));
 
