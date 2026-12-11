@@ -62,15 +62,15 @@ PRINT N'========================================';
 PRINT N'2. TEST sp_UpdateSubmission';
 PRINT N'========================================';
 
--- 2a. Valid update (Submission ID = 7, Assignment 9, Student 7, ungraded)
+-- 2a. Valid update (Submission ID = 1, Assignment 8, Student 7, ungraded)
 BEGIN TRANSACTION;
 BEGIN TRY
     PRINT N'[Test 2a] Valid title update...';
     EXEC dbo.sp_UpdateSubmission
-        @Submission_ID = 7,
-        @Assignment_ID = 9,
+        @Submission_ID = 1,
+        @Assignment_ID = 8,
         @Student_ID    = 7,
-        @New_title     = N'Lab 1 - Updated ERD Diagram';
+        @New_title     = N'Assignment 2 Submission';
 
     SELECT ID, Title, Submit_Time FROM dbo.Submission WHERE ID = 7;
 END TRY
@@ -79,10 +79,10 @@ BEGIN CATCH
 END CATCH;
 IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
 
--- 2b. Invalid update: Already graded (Submission ID = 4, Assignment 7, Student 10, Final_Score = 8.75)
+-- 2b. Invalid update: Deadline exceeded (Submission ID = 4, Assignment 7, Student 10)
 BEGIN TRANSACTION;
 BEGIN TRY
-    PRINT N'[Test 2b] Expected fail - Graded submission...';
+    PRINT N'[Test 2b] Expected fail - Deadline exceeded...';
     EXEC dbo.sp_UpdateSubmission
         @Submission_ID = 4,
         @Assignment_ID = 7,
