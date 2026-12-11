@@ -26,6 +26,9 @@ async function assertDatabaseProcedures(pool) {
         SELECT 1 FROM sys.parameters
         WHERE object_id = OBJECT_ID(N'dbo.sp_InsertSubmission') AND name = N'@File_Urls'
       ) AND EXISTS (
+        SELECT 1 FROM sys.parameters
+        WHERE object_id = OBJECT_ID(N'dbo.sp_UpdateSubmission') AND name = N'@File_Urls'
+      ) AND EXISTS (
         SELECT 1
         FROM sys.dm_exec_describe_first_result_set_for_object(OBJECT_ID(N'dbo.sp_SearchSubmissions'), 0)
         WHERE name = N'File_Urls'

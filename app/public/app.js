@@ -287,6 +287,7 @@ function openEditor(mode, row) {
     context += '. If you already submitted this assignment, this will resubmit it.';
   } else if (mode === 'update') {
     editor.elements.title.value = row.Submission_Title;
+    editor.elements.fileUrls.value = (row.File_Urls ?? []).join('\n');
     context += '. Editing the title also updates the submission time.';
   } else if (mode === 'delete') {
     context += '. Delete this submission and its attachment links?';
@@ -331,7 +332,11 @@ async function submitEdit() {
     });
     return [`Score saved for submission #${row.Submission_ID}.`, ...info].join(' ');
   }
-  const { info } = await api(path, { method: 'PUT', body: { ...key, newTitle: fields.title } });
+  const fileUrls = fields.fileUrls.split(/\r?\n/).map((url) => url.trim()).filter(Boolean);
+  const { info } = await api(path, {
+    method: 'PUT',
+    body: { ...key, newTitle: fields.title, fileUrls },
+  });
   return [`Submission #${row.Submission_ID} updated.`, ...info].join(' ');
 }
 
